@@ -22,6 +22,7 @@
 .cm-s-default .cm-comment{color:#6e7781}.cm-s-default .cm-def{color:#8250df}.cm-s-default .cm-builtin{color:#0550ae}.cm-s-default .cm-variable-2{color:#953800}
 .cm-s-default .cm-operator{color:#24292f}.cm-s-default .cm-variable,.cm-s-default .cm-property{color:#24292f}
 
+[hidden]{display:none!important}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
 body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--ink);color:var(--tx);font:13px/1.45 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -134,7 +135,7 @@ body.symbar-on{padding-bottom:54px}
 #modal[hidden]{display:none}
 .mbox{width:min(420px,100%);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .mbox h3{margin:0 0 6px;font-size:15px;font-weight:600}
-.mbox p{margin:0 0 12px;color:var(--mut);font-size:12.5px;line-height:1.5}
+.mbox p{white-space:pre-line;margin:0 0 12px;color:var(--mut);font-size:12.5px;line-height:1.5}
 #me{color:var(--err);font-size:12px;min-height:16px;margin-top:6px}
 .mrow{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.mrow button{min-width:88px;justify-content:center}
 .mrow button.danger{background:var(--red);border-color:var(--red);color:#fff}
@@ -196,6 +197,7 @@ button.nx{width:100%;justify-content:center;margin-top:12px}
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
 <symbol id="i-upl" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></symbol>
+<symbol id="i-inst" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
 <symbol id="i-repl" viewBox="0 0 24 24"><path d="M4 7h11l-3-3M20 17H9l3 3"/></symbol>
 <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4l-2 16M16 4l-2 16"/></symbol>
@@ -237,6 +239,7 @@ button.nx{width:100%;justify-content:center;margin-top:12px}
   <button id="addcell" class="ghost" title="Insere um marcador de célula (# %%). Ctrl+Enter roda a célula atual"><svg class="i"><use href="#i-cell"/></svg><span class="t">Célula</span></button>
   <div class="sp"></div>
   <label class="ac" title="Sugestões ao digitar (Tab aceita, Esc fecha, Ctrl+Espaço abre)"><input type="checkbox" id="ac"><span class="t">Sugestões</span></label>
+  <button id="pwa" class="ghost" hidden title="Instalar o PyIDE como app neste aparelho"><svg class="i"><use href="#i-inst"/></svg><span class="t">Instalar</span></button>
   <button id="theme" class="ghost" title="Alternar entre tema claro e escuro"><svg class="i"><use id="themeic" href="#i-sun"/></svg><span class="t">Modo claro</span></button>
   <div class="sep"></div>
   <button id="od" class="ghost" title="Abrir uma pasta do computador"><svg class="i"><use href="#i-folder"/></svg><span class="t">Abrir pasta</span></button>
@@ -656,6 +659,30 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service Worker:',e));
   navigator.serviceWorker.addEventListener('controllerchange',offUpdate)}
 addEventListener('online',offUpdate);addEventListener('offline',offUpdate);
+// ---- instalar como app ----
+let installEv=null;
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function pwaBtn(){$('pwa').hidden=isApp()||!/^https?:$/.test(location.protocol)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;pwaBtn();$('pwa').classList.add('run')});
+addEventListener('appinstalled',()=>{installEv=null;$('pwa').hidden=true;say('📲 PyIDE instalado! Procure o ícone na tela inicial.','sys')});
+async function installDiag(){
+  const L=[],ok=(b,t)=>L.push((b?'✓ ':'✗ ')+t);
+  ok(isSecureContext,'Endereço seguro (https)');
+  ok(!!(navigator.serviceWorker&&navigator.serviceWorker.controller),'Service Worker ativo');
+  try{const m=await (await fetch('manifest.webmanifest',{cache:'no-store'})).json();ok(true,'Manifest encontrado');
+    for(const src of new Set((m.icons||[]).filter(i=>i.type==='image/png').map(i=>i.src))){const ic={src};let r=false;try{r=(await fetch(ic.src,{cache:'no-store'})).ok}catch(e){}ok(r,'Ícone '+ic.src)}}
+  catch(e){ok(false,'Manifest: '+e.message)}
+  ok(!!installEv,'Chrome liberou a instalação');
+  return L.join('\n')}
+$('pwa').onclick=async()=>{
+  if(installEv){installEv.prompt();const r=await installEv.userChoice;if(r.outcome==='accepted'){installEv=null;$('pwa').hidden=true}return}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const d=await installDiag();
+  askConfirm({title:'Instalar o PyIDE',ok:'Entendi',cancel:null,msg:(ios
+    ?'No iPhone/iPad: abra no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".'
+    :'O Chrome ainda não ofereceu a instalação automática. Tente pelo menu ⋮ → "Adicionar à tela inicial" → "Instalar".\nSe já existe um atalho ou app do PyIDE na tela inicial, remova-o e recarregue esta página.')
+    +'\n\nDiagnóstico:\n'+d})};
+pwaBtn();
 function onMsg({data:m}){
   if(m.t==='out'){if(m.i>=shown){shown=m.i+1;if(testBuf)testBuf.push(m.text);else if(traceBuf)traceBuf[m.i]=m.text;else say(m.text,m.cls)}}
   else if(m.t==='img'){if(m.i>=shown){shown=m.i+1;if(traceBuf)traceBuf[m.i]='[imagem]';else if(!testBuf)showImg(m.b64)}}

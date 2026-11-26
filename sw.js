@@ -1,6 +1,6 @@
 // PyIDE — Service Worker: guarda o app e o Python no aparelho para funcionar offline.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO para os aparelhos baixarem a atualização.
-const VERSAO = 'pyide-v2';
+const VERSAO = 'pyide-v3';
 const APP = VERSAO + '-app';     // arquivos do próprio site
 const CDN = 'pyide-cdn';         // bibliotecas externas (não muda de nome: evita baixar o Python de novo)
 const WORKER = 'pyide-worker';   // código do worker do Python, gravado pela própria página

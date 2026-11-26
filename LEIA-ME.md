@@ -34,7 +34,7 @@ No Android, use o menu do Chrome → **Instalar app** (ou "Adicionar à tela ini
 ## Atualizar o app
 
 Depois de alterar qualquer arquivo, aumente a versão no começo do `sw.js`
-(`const VERSAO = 'pyide-v2'` → `'pyide-v3'`). Assim os aparelhos baixam a versão nova.
+(`const VERSAO = 'pyide-v3'` → `'pyide-v4'`). Assim os aparelhos baixam a versão nova.
 
 ## Atalhos do editor
 

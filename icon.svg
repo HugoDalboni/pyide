@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 29 847 847"><defs>
+    <linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="715">
+      <stop offset="0" stop-color="#28e0a0"/>
+      <stop offset=".5" stop-color="#1ed69b"/>
+      <stop offset=".85" stop-color="#2accaa"/>
+      <stop offset="1" stop-color="#60aacd"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="29" width="847" height="847" fill="#2b2d30"/>
+  <path d="M640,235 L640,480 A75,75 0 0 1 490,480 L490,430 C490,370 430,340 340,340 C260,340 215,390 215,470 C215,570 270,662 400,662 L600,662"
+        fill="none" stroke="url(#lg)" stroke-width="100" stroke-linejoin="round"/>
+  <path d="M580,612 L600,612 L650,630 Q672,642 682,668 L690,694 Q690,712 676,712 L580,712 Z" fill="url(#lg)"/>
+  <rect x="440" y="190" width="250" height="110" rx="30" fill="url(#lg)"/>
+  <ellipse cx="556" cy="248" rx="14" ry="10" fill="#2f8a73" opacity=".8"/>
+  <g fill="#9ee25c">
+    <rect x="642" y="314" width="48" height="22" rx="9"/>
+    <rect x="642" y="389" width="48" height="22" rx="9"/>
+    <rect x="642" y="464" width="48" height="22" rx="9"/>
+    <rect x="320" y="293" width="46" height="20" rx="9"/>
+    <rect x="240" y="312" width="46" height="20" rx="9" transform="rotate(-28 263 322)"/>
+    <rect x="180" y="372" width="46" height="20" rx="9" transform="rotate(-58 203 382)"/>
+    <rect x="170" y="440" width="20" height="46" rx="9"/>
+  </g>
+  <polygon points="418,250 438,240 462,276 440,285" fill="#e30e54" stroke="#e30e54" stroke-width="9" stroke-linejoin="round"/></svg>

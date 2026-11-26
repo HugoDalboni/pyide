@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyIDE</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css" crossorigin="anonymous">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" crossorigin="anonymous">
+<meta name="theme-color" content="#1e2124">
+<script>try{var t=JSON.parse(localStorage.getItem("ide_theme"));if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>:root{color-scheme:dark;--ink:#17191c;--bg:#1e2124;--panel:#23272b;--raise:#2b2d30;--line:#33383e;--line2:#2b3036;--line3:#444b53;--tx:#d9dde2;--mut:#8a929c;--mint:#28e0a0;--btn:#28e0a0;--lime:#9ee25c;--red:#e5306a;--err:#ff7a9c;--blue:#6bb4e0;--amber:#e5c07b;--con:#14161a;--foot:#14181b;--hov:#2a2f34;--sel:#273a36;--btnh:#353a40;--scroll:#3a4047;--grip:#3d444c;--lnum:#4b525b;--csel:#2e4a45;--hintbg:#2a2820;--hinttx:#e8d9b0;--dborder:#5a2a3a;--dhov:#3a1f2a;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+[data-theme=light]{color-scheme:light;--ink:#ffffff;--bg:#f6f8fa;--panel:#f0f3f6;--raise:#ffffff;--line:#d8dee4;--line2:#e6eaee;--line3:#b9c1c9;--tx:#1f2328;--mut:#5f6b7a;--mint:#0a9b6b;--btn:#28e0a0;--lime:#3d8a00;--red:#d6246e;--err:#c4235f;--blue:#0969da;--amber:#9a6700;--con:#fbfcfd;--foot:#e9edf1;--hov:#e6eaee;--sel:#dcf4ea;--btnh:#eef1f4;--scroll:#c2cad2;--grip:#c4ccd4;--lnum:#9aa4ae;--csel:#cdeedd;--hintbg:#fff6dc;--hinttx:#5c4400;--dborder:#f0b8c9;--dhov:#fde8ef}
+.cm-s-default .cm-keyword{color:#cf222e}.cm-s-default .cm-string,.cm-s-default .cm-string-2{color:#0a3069}.cm-s-default .cm-number,.cm-s-default .cm-atom{color:#0550ae}
+.cm-s-default .cm-comment{color:#6e7781}.cm-s-default .cm-def{color:#8250df}.cm-s-default .cm-builtin{color:#0550ae}.cm-s-default .cm-variable-2{color:#953800}
+.cm-s-default .cm-operator{color:#24292f}.cm-s-default .cm-variable,.cm-s-default .cm-property{color:#24292f}
+
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
+body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--ink);color:var(--tx);font:13px/1.45 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;display:inline-flex;align-items:center;gap:6px;background:var(--raise);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;transition:background .12s,border-color .12s}
+button:hover:not(:disabled){background:var(--btnh);border-color:var(--line3)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+button.run{background:var(--btn);border-color:var(--btn);color:#052b1d;font-weight:600}
+button.run:hover:not(:disabled){background:#4aeab2;border-color:#4aeab2}
+button.danger{background:transparent;color:var(--err);border-color:var(--dborder)}
+button.danger:hover:not(:disabled){background:var(--dhov);border-color:var(--dborder)}
+button.ghost{background:transparent;border-color:transparent;color:var(--mut)}
+button.ghost:hover:not(:disabled){background:var(--hov);border-color:transparent;color:var(--tx)}
+input{font:inherit;background:var(--ink);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+input::placeholder{color:#5f6770}
+header{display:flex;align-items:center;gap:4px;padding:0 12px;height:48px;background:var(--bg);border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;margin-right:6px}
+.logo{width:28px;height:28px;border-radius:7px;flex:none}
+.sep{width:1px;height:20px;background:var(--line);margin:0 6px;flex:none}.sp{flex:1}
+header button{flex:none;white-space:nowrap}
+label.ac{display:flex;align-items:center;gap:8px;color:var(--mut);cursor:pointer;font-size:12px;flex:none}
+#ac{appearance:none;-webkit-appearance:none;width:30px!important;height:17px;padding:0;border-radius:9px;background:var(--scroll);border:0;position:relative;cursor:pointer;transition:background .15s}
+#ac::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .15s}
+#ac:checked{background:var(--mint)}#ac:checked::after{transform:translateX(13px)}
+main{flex:1;display:flex;min-height:0}
+aside{width:272px;background:var(--panel);border-right:1px solid var(--line);overflow:auto;flex:none}
+#p1,#p2,#p3{padding:10px 12px 16px}
+.tabs{display:flex;position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;justify-content:center;gap:5px;border:0;border-radius:0;background:transparent;color:var(--mut);padding:12px 2px;font-size:12px;border-bottom:2px solid transparent}
+.tabs button:hover:not(:disabled){background:var(--hov);border-color:transparent;border-bottom-color:transparent}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--mint)}
+#aclose{display:none}
+.dir{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:4px 6px;color:var(--mut);font-weight:500}
+.fd::before{content:"▾";margin-right:6px;font-size:10px}
+.f{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:6px;cursor:pointer}
+.f:hover{background:var(--hov)}.f.on{background:var(--sel);box-shadow:inset 2px 0 0 var(--mint)}
+[data-a]{cursor:pointer;margin-left:8px;color:var(--mut);opacity:0;transition:opacity .1s}
+.f:hover [data-a],.dir:hover [data-a]{opacity:1}[data-a]:hover{color:var(--tx)}
+@media(hover:none){[data-a]{opacity:.7}}
+#p1>button,#p2>button{width:100%;justify-content:center;margin-top:8px}
+#p1 small,#p2 small{color:var(--mut);font-size:11.5px;line-height:1.5;display:block;margin-top:10px}
+.lib h4{margin:14px 0 4px;font-size:12px;font-weight:600;color:var(--mut)}
+.lb{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--line2)}
+.lb button{padding:2px 10px;font-size:12px}.ok{color:var(--lime)}
+.card{margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.card>b{font-size:14px;font-weight:600}
+.eh{margin:14px 0 4px;font-size:12px;font-weight:600;color:var(--mint)}
+.code{background:var(--ink);border:1px solid var(--line);padding:8px 10px;border-radius:6px;overflow:auto;margin:6px 0;font:12px/1.5 var(--mono)}
+.hint{margin-top:6px;padding:6px 8px;border-left:2px solid var(--amber);background:var(--hintbg);color:var(--hinttx);border-radius:0 6px 6px 0;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.work{flex:1;display:flex;flex-direction:column;min-width:0}
+#crumb{display:flex;align-items:stretch;height:36px;background:var(--bg);border-bottom:1px solid var(--line);color:var(--mut);font-size:12px;flex:none}
+#ftabs{flex:1;display:flex;overflow-x:auto;min-width:0;scrollbar-width:none}#ftabs::-webkit-scrollbar{display:none}
+.ft{display:flex;align-items:center;gap:6px;padding:0 8px 0 12px;border-right:1px solid var(--line2);cursor:pointer;white-space:nowrap;color:var(--mut);border-bottom:2px solid transparent;flex:none}
+.ft:hover{background:var(--hov);color:var(--tx)}.ft.on{color:var(--tx);background:var(--ink);border-bottom-color:var(--mint)}
+.ft .x{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;opacity:.55;font-size:13px}
+.ft .x:hover{opacity:1;background:var(--btnh)}
+.tools{display:flex;align-items:center;gap:2px;padding:0 6px;flex:none;border-left:1px solid var(--line2)}
+button.ic{padding:4px 7px;font-size:12px;font-weight:600}
+.CodeMirror-activeline-background{background:rgba(127,140,155,.07)}
+.CodeMirror-matchingbracket{color:var(--mint)!important;outline:1px solid var(--mint);outline-offset:-1px}
+.CodeMirror-foldgutter{width:14px}.CodeMirror-foldgutter-open,.CodeMirror-foldgutter-folded{color:var(--lnum);cursor:pointer}
+.CodeMirror-foldmarker{color:var(--bg);background:var(--mut);border-radius:4px;padding:0 5px;font-family:Inter,sans-serif;text-shadow:none}
+.CodeMirror-dialog{background:var(--panel);color:var(--tx);border-color:var(--line)!important;padding:6px 12px;font:12.5px Inter,system-ui,sans-serif}
+.CodeMirror-dialog input{width:14em!important;background:var(--ink);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:12.5px var(--mono)}
+.CodeMirror-dialog button{padding:3px 10px;margin-left:4px;font-size:12px}
+.CodeMirror-search-hint{font-size:11px}
+.cm-searching{background:rgba(229,192,123,.35)}
+#ed{flex:1;min-height:0}
+.CodeMirror{height:100%;font:var(--edfs,13.5px)/1.6 var(--mono);color:var(--tx)}
+.CodeMirror.CodeMirror,.CodeMirror .CodeMirror-gutters{background:var(--ink)}
+.CodeMirror .CodeMirror-gutters{border-right:1px solid var(--line)}
+.CodeMirror .CodeMirror-linenumber{color:var(--lnum)}
+.CodeMirror .CodeMirror-cursor{border-left:2px solid var(--mint)}
+.CodeMirror div.CodeMirror-selected{background:var(--csel)}
+.errline{background:rgba(229,48,106,.2)!important}.stepline{background:rgba(40,224,160,.14)!important}
+.cellbtn{background:transparent;border:1px solid var(--line);color:var(--blue);font-size:11px;padding:1px 9px;margin:3px 0 2px 6px;border-radius:5px}
+#rz{height:7px;flex:none;cursor:row-resize;background:var(--bg);border-top:1px solid var(--line);touch-action:none;position:relative}
+#rz::after{content:"";position:absolute;left:50%;top:2px;width:36px;height:3px;margin-left:-18px;border-radius:2px;background:var(--grip)}
+#rz:hover::after{background:var(--mint)}
+#console{height:34%;min-height:80px;flex:none;display:flex;flex-direction:column;background:var(--con)}
+#console .ph{display:flex;align-items:center;justify-content:space-between;padding:3px 8px 3px 14px;color:var(--mut);font-size:12px;font-weight:500;border-bottom:1px solid var(--line2)}
+#console .ph button{padding:2px 8px;font-size:12px}
+#out{flex:1;overflow:auto;padding:10px 14px;font:12.5px/1.55 var(--mono);white-space:pre-wrap}
+#out:empty::before{content:"A saída do programa aparece aqui. Execute com Ctrl+Enter.";color:var(--lnum);font-family:Inter,system-ui,sans-serif}
+.err{color:var(--err)}.sys{color:var(--blue)}.tip{color:var(--amber)}
+#out img{max-width:100%;background:#fff;border-radius:8px;display:block;margin:8px 0}
+#out input{width:60%;background:transparent;color:var(--tx);border:0;border-bottom:1px solid var(--blue);border-radius:0;padding:0 4px;font:inherit;outline:0}
+#stepbar{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px;max-height:40%;overflow:auto}
+.sr{display:flex;gap:6px;align-items:center}.sr span{color:var(--mut);font-size:12px;white-space:nowrap}
+.sr input[type=range]{accent-color:var(--mint);padding:0;border:0;background:transparent}
+.sb{display:flex;gap:14px;margin-top:8px;font:12px/1.5 var(--mono)}
+#sv{flex:1}#sv table{width:100%;border-collapse:collapse}#sv td{border-bottom:1px solid var(--line2);padding:3px 8px}
+#sv td:first-child{color:var(--mut)}#sv td.ch{color:var(--amber)}
+#so{flex:1;margin:0;white-space:pre-wrap;color:var(--mut);background:var(--con);border-radius:6px;padding:6px 8px}
+.CodeMirror-hints{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0009;font:12.5px var(--mono);padding:4px;max-height:15em;z-index:50}
+.CodeMirror-hint{color:var(--tx);padding:3px 8px 3px 4px;border-radius:5px;white-space:pre}
+li.CodeMirror-hint-active{background:var(--sel);color:var(--tx)}
+.hk{display:inline-block;width:1.6em;text-align:center;color:var(--mint);margin-right:4px}.hd{color:var(--mut);margin-left:12px;font-size:12px}
+footer{display:flex;align-items:center;gap:16px;height:24px;padding:0 12px;background:var(--foot);border-top:1px solid var(--line);color:var(--mut);font-size:11.5px;flex:none}
+#st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--mut)}
+#st.ok::before{background:var(--mint)}#st.busy::before{background:var(--amber)}#st.bad::before{background:var(--red)}
+#dn{color:var(--amber)}.bk{cursor:pointer}.bk:hover{color:var(--tx)}.bk.warn{color:var(--amber)}
+#symbar{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;gap:6px;padding:6px 8px max(6px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
+#symbar.on{display:flex}
+#symbar button{flex:none;min-width:40px;height:38px;justify-content:center;padding:0 11px;font:15px var(--mono)}
+#symbar button.k{background:var(--btnh);font:600 13px Inter,system-ui,sans-serif}
+body.symbar-on{padding-bottom:54px}
+#modal{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:14vh 16px 16px;background:rgba(0,0,0,.55)}
+#modal[hidden]{display:none}
+.mbox{width:min(420px,100%);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.mbox h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.mbox p{margin:0 0 12px;color:var(--mut);font-size:12.5px;line-height:1.5}
+#me{color:var(--err);font-size:12px;min-height:16px;margin-top:6px}
+.mrow{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.mrow button{min-width:88px;justify-content:center}
+.mrow button.danger{background:var(--red);border-color:var(--red);color:#fff}
+/* exercícios */
+#exbar{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 14px;background:var(--sel);border-bottom:1px solid var(--line);flex:none;font-size:12px}
+#exbar[hidden]{display:none}
+#exbar .xt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx);font-weight:500}
+#exbar button{padding:3px 10px;font-size:12px;flex:none}
+.xprog{margin:4px 0 6px}.xprog>div:first-child{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.xprog span{color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint);border-radius:4px;transition:width .3s}
+.xmod{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px;padding:0 4px;font-size:12px;font-weight:600;color:var(--mint)}
+.xmod small{color:var(--mut);font-weight:500}
+#exlist .f{font-size:12.5px}#exlist .f b{display:inline-block;width:14px}.todo{color:var(--lnum)}
+.xnav{display:flex;align-items:center;gap:4px;margin:-2px 0 0}.xnav span{flex:1;text-align:center;color:var(--mut);font-size:12px}
+.xnav button{padding:4px 10px}
+.card .xm{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
+.xok{margin-top:8px;padding:6px 9px;border-radius:6px;background:var(--sel);color:var(--mint);font-size:12px;font-weight:500}
+.lrn p{margin:6px 0;line-height:1.55}
+.card code{font:12px var(--mono);background:var(--ink);border:1px solid var(--line2);border-radius:4px;padding:0 4px;color:var(--amber)}
+.eh.warn{color:var(--amber)}
+.exl{margin:4px 0;padding-left:18px}.exl li{margin:4px 0;line-height:1.5}
+.cx{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0;background:var(--ink)}
+.cxr{border-bottom:1px solid var(--line2)}.cxr:last-child{border-bottom:0}
+.cxr pre{margin:0;padding:5px 9px 2px;font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;color:var(--tx)}
+.cxr div{padding:0 9px 6px 20px;color:var(--mut);font-size:11.5px;line-height:1.45}.cxr div:empty{display:none}
+.smp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.smp span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-bottom:3px}
+.smp pre{margin:0;padding:6px 8px;background:var(--ink);border:1px solid var(--line);border-radius:6px;font:12px/1.45 var(--mono);white-space:pre-wrap;max-height:9em;overflow:auto}
+#demo{margin-top:2px}
+button.nx{width:100%;justify-content:center;margin-top:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#menu{display:none}
+@media(max-width:800px){
+ #menu{display:inline-flex}#aclose{display:flex;width:calc(100% - 24px);margin:10px 12px 0;justify-content:center}
+ aside{position:fixed;left:0;top:0;bottom:0;width:min(86vw,320px);z-index:100;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 18px #000a}
+ aside.open{transform:none}
+ #bd{position:fixed;inset:0;background:#0007;z-index:90;display:none}#bd.on{display:block}
+ header .t,.brand span,.sep{display:none}#run .t{display:inline}
+ header button{padding:7px 9px}#pos,#od,#sd,#bcmt,footer .dsk,#bk{display:none}
+ footer{gap:10px;white-space:nowrap;overflow:hidden}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></symbol>
+<symbol id="i-step" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><path d="M19 5v14"/></symbol>
+<symbol id="i-cell" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-sel" viewBox="0 0 24 24"><path d="M4 4l7 17 2.5-7.5L21 11z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+<symbol id="i-upl" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+<symbol id="i-repl" viewBox="0 0 24 24"><path d="M4 7h11l-3-3M20 17H9l3 3"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4l-2 16M16 4l-2 16"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="M9.5 13.5l2 2 3.5-3.5"/></symbol>
+</defs></svg>
+<header>
+  <button id="menu" class="ghost" aria-label="Abrir menu"><svg class="i"><use href="#i-menu"/></svg></button>
+  <div class="brand"><svg class="logo" viewBox="4 29 847 847" aria-hidden="true"><defs>
+    <linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="715">
+      <stop offset="0" stop-color="#28e0a0"/>
+      <stop offset=".5" stop-color="#1ed69b"/>
+      <stop offset=".85" stop-color="#2accaa"/>
+      <stop offset="1" stop-color="#60aacd"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="29" width="847" height="847" fill="#2b2d30"/>
+  <path d="M640,235 L640,480 A75,75 0 0 1 490,480 L490,430 C490,370 430,340 340,340 C260,340 215,390 215,470 C215,570 270,662 400,662 L600,662"
+        fill="none" stroke="url(#lg)" stroke-width="100" stroke-linejoin="round"/>
+  <path d="M580,612 L600,612 L650,630 Q672,642 682,668 L690,694 Q690,712 676,712 L580,712 Z" fill="url(#lg)"/>
+  <rect x="440" y="190" width="250" height="110" rx="30" fill="url(#lg)"/>
+  <ellipse cx="556" cy="248" rx="14" ry="10" fill="#2f8a73" opacity=".8"/>
+  <g fill="#9ee25c">
+    <rect x="642" y="314" width="48" height="22" rx="9"/>
+    <rect x="642" y="389" width="48" height="22" rx="9"/>
+    <rect x="642" y="464" width="48" height="22" rx="9"/>
+    <rect x="320" y="293" width="46" height="20" rx="9"/>
+    <rect x="240" y="312" width="46" height="20" rx="9" transform="rotate(-28 263 322)"/>
+    <rect x="180" y="372" width="46" height="20" rx="9" transform="rotate(-58 203 382)"/>
+    <rect x="170" y="440" width="20" height="46" rx="9"/>
+  </g>
+  <polygon points="418,250 438,240 462,276 440,285" fill="#e30e54" stroke="#e30e54" stroke-width="9" stroke-linejoin="round"/>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo5NzVhYzcyNy02MzY2LTQ4MDktOGRmYy0yY2E0MzM2YjI2MWMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCj/YfHM6LKb1yI6TCdLDVUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowMWYxYjhjMC1hMWM4LTRhODctODJkMS00MzMwYTI1ZjRlMTlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo8Dmo+o89RFhlJvEUOvtdcQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggBQWHkW9pvyrW/bBrPltYFOlgvJcYVpuZNYhPrPjm4FKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaGp7D/A0Qm1O9xLQIOoO07MAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEGH9ggnfLO18rJJGT/2dOXHKYk0Rt0xJTmTl8UV+INzZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQZuZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjk3NWFjNzI3LTYzNjYtNDgwOS04ZGZjLTJjYTQzMzZiMjYxYy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmExMGQ0YjU5LWJhY2EtNDE5Ny04ZGVjLWY3ZDlkMTgyN2JlZXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAFBYeRb2m/Ktb9sGs+W1gU6WC8lxhWm5k1iE+s+ObgUqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg4H/8XGidBmeLOLR0yC1gZ04l6sziIQ3ECtYeedw2D0yiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggKxbOsRltd9F1FCapHFBbubND/KOL2cye9dObZ0lzNI50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQLjTEq4KRhHsvySK3GYorSpca7HXWb2LkX93e6q1Qnzfl73cEu5T4/4vbj9qqBaNjPGQMYAEKNF05qBYVWfuCHg=</c2pa:manifest></metadata></svg><span>PyIDE</span></div>
+  <div class="sep"></div>
+  <button class="run" id="run" title="Executar o arquivo (recomeça do zero)"><svg class="i"><use href="#i-play"/></svg><span class="t">Executar</span></button>
+  <button id="stop" class="danger" disabled title="Interrompe o programa"><svg class="i"><use href="#i-stop"/></svg><span class="t">Parar</span></button>
+  <div class="sep"></div>
+  <button id="runsel" class="ghost" disabled title="Roda a seleção ou a linha atual (Shift+Enter)"><svg class="i"><use href="#i-sel"/></svg><span class="t">Seleção</span></button>
+  <button id="step" class="ghost" disabled title="Executa linha por linha e mostra as variáveis"><svg class="i"><use href="#i-step"/></svg><span class="t">Passo a passo</span></button>
+  <button id="addcell" class="ghost" title="Insere um marcador de célula (# %%). Ctrl+Enter roda a célula atual"><svg class="i"><use href="#i-cell"/></svg><span class="t">Célula</span></button>
+  <div class="sp"></div>
+  <label class="ac" title="Sugestões ao digitar (Tab aceita, Esc fecha, Ctrl+Espaço abre)"><input type="checkbox" id="ac"><span class="t">Sugestões</span></label>
+  <button id="theme" class="ghost" title="Alternar entre tema claro e escuro"><svg class="i"><use id="themeic" href="#i-sun"/></svg><span class="t">Modo claro</span></button>
+  <div class="sep"></div>
+  <button id="od" class="ghost" title="Abrir uma pasta do computador"><svg class="i"><use href="#i-folder"/></svg><span class="t">Abrir pasta</span></button>
+  <button id="sd" class="ghost" title="Salvar na pasta (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg><span class="t">Salvar</span></button>
+</header>
+<main>
+<div id="bd"></div>
+<aside id="side"><button id="aclose">✕ Fechar menu</button>
+  <div class="tabs"><button id="t1" class="on"><svg class="i"><use href="#i-file"/></svg>Arquivos</button><button id="t2"><svg class="i"><use href="#i-box"/></svg>Bibliotecas</button><button id="t3"><svg class="i"><use href="#i-cap"/></svg>Exercícios</button></div>
+  <div id="p1">
+    <div id="tree"></div>
+    <button style="margin-top:10px;width:100%" id="nd">+ Novo projeto/pasta</button>
+    <button style="margin-top:6px;width:100%" id="up">⬆ Enviar dados (.csv .txt .json)</button><input type="file" id="upf" multiple accept=".csv,.txt,.json,.md,.py" hidden>
+    <button id="zexp"><svg class="i"><use href="#i-down"/></svg>Exportar projeto (.zip)</button>
+    <button id="zimp"><svg class="i"><use href="#i-upl"/></svg>Importar .zip</button><input type="file" id="zf" accept=".zip,application/zip" hidden>
+    <p><small>Ao executar, a pasta do arquivo atual vira o diretório de trabalho, então imports entre arquivos do mesmo projeto funcionam. "Abrir pasta" e "Salvar" usam o disco (Chrome/Edge).</small></p>
+  </div>
+  <div id="p2" class="lib" style="display:none">
+    <input id="pip" placeholder="outro pacote: ex. requests">
+    <button style="margin:6px 0;width:100%" id="inst">pip install</button>
+    <div id="libs"></div>
+    <p><small>Só pacotes do Pyodide e Python puros do PyPI. Torch/TensorFlow não rodam no navegador.</small></p>
+  </div>
+<div id="p3" style="display:none"><div id="exlist"></div><div id="excard"></div></div>
+</aside>
+<div class="work">
+ <div id="crumb"><div id="ftabs" role="tablist" aria-label="Arquivos abertos"></div>
+  <div class="tools">
+   <button class="ghost ic" id="bfind" title="Buscar (Ctrl+F)" aria-label="Buscar"><svg class="i"><use href="#i-search"/></svg></button>
+   <button class="ghost ic" id="brepl" title="Substituir (Ctrl+H)" aria-label="Substituir"><svg class="i"><use href="#i-repl"/></svg></button>
+   <button class="ghost ic" id="bcmt" title="Comentar/descomentar linhas (Ctrl+/)" aria-label="Comentar linhas"><svg class="i"><use href="#i-hash"/></svg></button>
+   <button class="ghost ic" id="fminus" title="Diminuir fonte" aria-label="Diminuir fonte">A−</button>
+   <button class="ghost ic" id="fplus" title="Aumentar fonte" aria-label="Aumentar fonte">A+</button>
+  </div></div>
+ <div id="exbar" hidden></div>
+ <div id="ed"></div>
+ <div id="stepbar" style="display:none">
+  <div class="sr"><button id="sp">◀</button><button id="sn">▶</button><button id="sa">⏵ Auto</button><input type="range" id="ss" min="0" value="0" style="flex:1;width:auto"><span id="si"></span><button id="sx">✕</button></div>
+  <div class="sb"><div id="sv"></div><pre id="so"></pre></div>
+ </div>
+ <div id="rz" title="Arraste para ajustar a altura do console"></div>
+ <div id="console"><div class="ph"><span>Console</span><button id="clr" class="ghost">Limpar</button></div><div id="out"></div></div>
+</div>
+</main>
+<footer><span id="st" class="busy">Carregando Python…</span><span id="dn"></span><span id="bk" class="bk" role="button" tabindex="0" title="Exportar o projeto em .zip">Backup: nunca</span><span id="off"></span><span class="sp"></span><span id="pos">Ln 1, Col 1</span><span class="dsk">UTF-8</span><span class="dsk">Python 3.12</span></footer>
+<div id="symbar" role="toolbar" aria-label="Símbolos de código"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/searchcursor.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/search.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/jump-to-line.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/indent-fold.min.js" crossorigin="anonymous"></script>
+<script id="wk" type="text/plain">
+importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+let py,n=0,patched=false,sess=null;
+self.ansList=[];self.needPrompt=null;self.quiet=false;self.curN=()=>n;
+self.showImg=b=>postMessage({t:'img',i:n++,b64:b});
+const emit=(text,cls)=>postMessage({t:'out',i:n++,text,cls});
+const HOOK=`import builtins, js
+class NeedInput(BaseException): pass
+_k=[0]
+def _input(msg=""):
+    k=_k[0]; _k[0]+=1
+    a=js.ansList
+    if k < a.length:
+        r=str(a[k])
+        if not js.quiet: print(str(msg)+r)
+        return r
+    js.needPrompt=str(msg)
+    raise NeedInput()
+builtins.input=_input`;
+const PATCH=`import matplotlib
+matplotlib.use("agg")
+import matplotlib.pyplot as plt, io, base64
+from js import showImg
+def _show(*a,**k):
+    b=io.BytesIO(); plt.gcf().savefig(b,format="png",dpi=100); plt.close("all")
+    showImg(base64.b64encode(b.getvalue()).decode())
+plt.show=_show`;
+const TRACE=`import sys, json, js
+_TR={'steps':[],'trunc':False}
+class _Stop(BaseException): pass
+def _short(v):
+    try: r=repr(v)
+    except BaseException: r='?'
+    return r if len(r)<=50 else r[:47]+'...'
+def _tr(frame,event,arg):
+    if frame.f_code.co_filename!='<exec>': return None
+    if event=='line':
+        if len(_TR['steps'])>=400:
+            _TR['trunc']=True
+            raise _Stop()
+        d={k:_short(v) for k,v in frame.f_locals.items() if not k.startswith('__') and not callable(v) and type(v).__name__!='module'}
+        _TR['steps'].append([frame.f_lineno,frame.f_code.co_name,d,int(js.curN())])
+    return _tr
+def _tr_start():
+    _TR['steps']=[];_TR['trunc']=False;sys.settrace(_tr)
+def _tr_stop():
+    sys.settrace(None)
+    return json.dumps(_TR)`;
+async function instAll(list){
+  if(!list.length)return;
+  await py.loadPackage('micropip');const mp=py.pyimport('micropip');
+  for(const p of list){
+    postMessage({t:'inst',p,s:'start'});
+    try{await mp.install(p);postMessage({t:'inst',p,s:'ok'})}
+    catch(e){postMessage({t:'inst',p,s:'fail',msg:String(e.message).split('\n').slice(-2).join(' ')})}
+  }
+}
+async function runIt(m){
+  n=0;self.ansList=m.answers;self.needPrompt=null;self.quiet=!!m.quiet;var tr=null;
+  try{
+    const R='/home/pyodide/',dn=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';
+    for(const p in m.files){const d=dn(p);if(d)try{py.FS.mkdirTree(R+d)}catch(e){}py.FS.writeFile(R+p,m.files[p])}
+    const cd=(R+dn(m.cur)).replace(/\/$/,'');
+    py.runPython(`import os,sys,random,importlib
+for _m in [k for k,v in sys.modules.items() if str(getattr(v,'__file__',None) or '').startswith('/home/pyodide/')]:
+    del sys.modules[_m]
+for _d in (${JSON.stringify(cd)}, ${JSON.stringify(R.slice(0,-1))}):
+    if _d not in sys.path: sys.path.insert(0,_d)
+os.chdir(${JSON.stringify(cd)})
+importlib.invalidate_caches()
+_k[0]=0
+random.seed(${m.seed})`);
+    await py.loadPackagesFromImports(m.code);
+    if(/matplotlib/.test(m.code)&&!patched){await py.runPythonAsync(PATCH);patched=true}
+    if(/numpy/.test(m.code))py.runPython(`import numpy;numpy.random.seed(${m.seed})`);
+    if(m.mode==='trace')py.runPython('_tr_start()');
+    const mk=()=>{const d=py.globals.get('dict')();d.set('__name__','__main__');return d};
+    const g=(m.mode==='sel'&&sess)?py.globals.get('dict')(sess):mk();
+    try{await py.runPythonAsync(m.code,{globals:g})}
+    finally{
+      if(m.mode==='trace')tr=JSON.parse(py.runPython('_tr_stop()'));
+      if(self.needPrompt!==null)g.destroy();
+      else if(m.mode==='sel'&&sess){sess.update(g);g.destroy()}
+      else{if(sess)sess.destroy();sess=g}
+    }
+    if(tr)postMessage({t:'trace',steps:tr.steps,trunc:tr.trunc});postMessage({t:'done'});
+  }catch(e){
+    if(self.needPrompt!==null)postMessage({t:'need',prompt:self.needPrompt});
+    else{if(!(tr&&tr.trunc))postMessage({t:'pyerr',text:String(e.message)});if(tr)postMessage({t:'trace',steps:tr.steps,trunc:tr.trunc});postMessage({t:'done'})}
+  }
+}
+onmessage=async e=>{
+  const m=e.data;
+  try{
+    if(m.t==='init'){
+      py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});
+      py.setStdout({batched:s=>emit(s)});py.setStderr({batched:s=>emit(s,'err')});
+      py.runPython(HOOK);py.runPython(TRACE);await instAll(m.pkgs);postMessage({t:'ready',v:py.version});
+    }else if(m.t==='install'){await instAll(m.list);postMessage({t:'ready'})}
+    else if(m.t==='run')await runIt(m);
+  }catch(err){postMessage({t:'fatal',msg:String(err)})}
+};
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LIBS={'Ciência de dados':['numpy','pandas','scipy','matplotlib','scikit-learn','statsmodels','seaborn','sympy','networkx'],
+ 'Imagens':['pillow','opencv-python'],
+ 'Utilitários':['rich','tqdm','pyyaml','jinja2','python-dateutil','pytz','faker','regex'],
+ 'Web e dados':['beautifulsoup4','lxml','pydantic','sqlalchemy']};
+const DEF='nome = input("Seu nome: ")\nprint(f"Olá, {nome}!")\n';
+let ws=store.get('ide_ws',null)||{files:store.get('ide_files',{'main.py':DEF}),dirs:[]};
+let cur=Object.keys(ws.files)[0]||'main.py', pkgs=store.get('ide_pkgs',[]), py, patched=false, dh=null, installing=new Set(), queue=Promise.resolve();
+if(!ws.files[cur])ws.files[cur]='';
+const dirname=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';
+const base=p=>p.split('/').pop();
+const modeOf=p=>p.endsWith('.py')?'python':'text/plain';
+// Tab com seleção recua as linhas (antes apagava o texto selecionado)
+const tabKey=c=>{if(c.somethingSelected())c.execCommand('indentMore');else c.replaceSelection('    ')};
+// Duplicar e mover linhas (atalhos de IDE)
+const dupLine=c=>{const l=c.getCursor().line;c.replaceRange(c.getLine(l)+'\n',{line:l,ch:0})};
+const moveLine=d=>c=>{const l=c.getCursor().line,t=l+d;if(t<0||t>=c.lineCount())return;const ch=c.getCursor().ch,a=c.getLine(l),b=c.getLine(t);
+  c.operation(()=>{c.replaceRange(b,{line:l,ch:0},{line:l,ch:a.length});c.replaceRange(a,{line:t,ch:0},{line:t,ch:b.length});c.setCursor(t,ch)})};
+const cm=CodeMirror($('ed'),{value:'',mode:'python',theme:'material-darker',lineNumbers:true,indentUnit:4,autoCloseBrackets:true,
+  matchBrackets:true,styleActiveLine:true,foldGutter:true,foldOptions:{rangeFinder:CodeMirror.fold&&CodeMirror.fold.indent,widget:'⋯',minFoldSize:1},gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter'],
+  phrases:{'Search:':'Buscar:','(Use /re/ syntax for regexp search)':'(use /texto/ para expressão regular)','With:':'Trocar por:','Replace?':'Substituir?','Yes':'Sim','No':'Não','All':'Todos','Stop':'Parar','Replace:':'Substituir:','Replace all:':'Substituir todos:','Jump to line:':'Ir para a linha:','(Use line:column or scroll% syntax)':'(linha ou linha:coluna)'},
+  extraKeys:{Tab:tabKey,'Shift-Tab':'indentLess','Ctrl-Enter':run,'Cmd-Enter':run,'Ctrl-S':e=>{saveDisk()},'Cmd-S':e=>{saveDisk()},
+    'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Ctrl-H':'replace','Cmd-Alt-F':'replace','Ctrl-G':'jumpToLine','Cmd-L':'jumpToLine',
+    'Ctrl-D':dupLine,'Cmd-D':dupLine,'Alt-Up':moveLine(-1),'Alt-Down':moveLine(1),
+    'Ctrl-Q':c=>c.foldCode(c.getCursor())}});
+function say(t,c){const d=document.createElement('div');if(c)d.className=c;d.textContent=t;$('out').appendChild(d);$('out').scrollTop=1e9}
+window.showImg=b64=>{const i=new Image();i.src='data:image/png;base64,'+b64;$('out').appendChild(i)};
+// ---- um documento por arquivo: cada aba guarda o próprio desfazer/refazer e posição do cursor ----
+let docs={};
+if(!Array.isArray(ws.tabs))ws.tabs=[];
+function docFor(p){if(!docs[p])docs[p]=CodeMirror.Doc(ws.files[p]??'',modeOf(p));return docs[p]}
+function syncDocs(){for(const p in docs)if(p in ws.files)ws.files[p]=docs[p].getValue()}
+function setFileText(p,t){ws.files[p]=t;if(docs[p]&&docs[p].getValue()!==t)docs[p].setValue(t)}
+function resetDocs(){docs={};ws.tabs=(ws.tabs||[]).filter(p=>p in ws.files)}
+function show(p){cur=p;if(!ws.tabs.includes(p))ws.tabs.push(p);
+  const d=docFor(p);if(cm.getDoc()!==d)cm.swapDoc(d);clearErr();drawCells();render()}
+function persist(){syncDocs();ws.t=Date.now();store.set('ide_ws',ws);saveIDB()}
+function open_(p){persist();show(p);openSide(false)}
+function closeTab(p){persist();ws.tabs=ws.tabs.filter(x=>x!==p);
+  if(p===cur){const nx=ws.tabs.at(-1)||Object.keys(ws.files)[0];show(nx)}else render();persist()}
+function ensure(){if(!Object.keys(ws.files).length)ws.files['main.py']='';ws.tabs=ws.tabs.filter(p=>p in ws.files);for(const p in docs)if(!(p in ws.files))delete docs[p];
+  if(!(cur in ws.files))show(ws.tabs.at(-1)||Object.keys(ws.files)[0])}
+function render(){
+  cm.setOption('mode',modeOf(cur));renderTabs();
+  const ds=new Set(['']);
+  for(const d of ws.dirs)ds.add(d);
+  for(const p in ws.files){let d=dirname(p);while(d){ds.add(d);d=dirname(d)}}
+  $('tree').innerHTML='';
+  for(const d of [...ds].sort()){
+    if(d){const h=document.createElement('div');h.className='dir';h.style.paddingLeft=(d.split('/').length-1)*12+'px';
+      h.innerHTML=`<span class="fd">${esc(base(d))}</span><span><span data-a="n">＋</span><span data-a="r">✎</span><span data-a="x">✕</span></span>`;
+      h.querySelector('[data-a=n]').onclick=()=>newFile(d);
+      h.querySelector('[data-a=x]').onclick=()=>delDir(d);
+      h.querySelector('[data-a=r]').onclick=()=>renameDir(d);
+      $('tree').appendChild(h)}
+    for(const p of Object.keys(ws.files).filter(p=>dirname(p)===d).sort()){
+      const r=document.createElement('div');r.className='f'+(p===cur?' on':'');
+      r.style.paddingLeft=(d?(d.split('/').length)*12+8:8)+'px';
+      r.innerHTML=`<span>${esc(base(p))}</span><span><span data-a="r">✎</span><span data-a="x">✕</span></span>`;
+      r.firstChild.onclick=()=>open_(p);
+      r.querySelector('[data-a=r]').onclick=e=>{e.stopPropagation();renameFile(p)};
+      r.querySelector('[data-a=x]').onclick=async e=>{e.stopPropagation();if(await askConfirm({title:'Excluir arquivo',msg:'Excluir "'+p+'"? Isso não pode ser desfeito.',ok:'Excluir',danger:true})){delete ws.files[p];ensure();persist();render()}};
+      $('tree').appendChild(r)}
+  }
+  $('libs').innerHTML='';
+  for(const cat in LIBS){$('libs').insertAdjacentHTML('beforeend',`<h4>${cat}</h4>`);
+    for(const n of LIBS[cat]){const row=document.createElement('div');row.className='lb';
+      const ok=pkgs.includes(n),bz=installing.has(n);
+      row.innerHTML=`<span>${n}</span>`+(ok?'<span class="ok">✓ instalado</span>':`<button ${bz||!py?'disabled':''}>${bz?'…':'Instalar'}</button>`);
+      const b=row.querySelector('button');if(b)b.onclick=()=>install([n]);
+      $('libs').appendChild(row)}}
+  const extra=pkgs.filter(p=>!Object.values(LIBS).flat().includes(p));
+  if(extra.length)$('libs').insertAdjacentHTML('beforeend','<h4>Outras instaladas</h4>'+extra.map(p=>`<div class="lb ok">✓ ${esc(p)}</div>`).join(''));
+  $('dn').textContent=dh?'Pasta: '+dh.name:'';
+  renderExBar();
+}
+async function newFile(dir){let n=await askText({title:'Novo arquivo',label:dir?'Será criado na pasta "'+dir+'"':'Será criado na raiz do projeto',placeholder:'ex: util.py',ok:'Criar',validate:v=>nameErr(v,dir)});if(!n)return;n=cleanPath(n);if(!/\.[A-Za-z0-9]+$/.test(n))n+='.py';
+  const p=dir?dir+'/'+n:n;persist();ws.files[p]=ws.files[p]||'';show(p);persist()}
+$('nd').onclick=async()=>{const n0=await askText({title:'Novo projeto/pasta',label:'Use / para criar subpastas (ex.: curso/aula1). Já cria um main.py dentro.',placeholder:'meu-projeto',ok:'Criar',validate:v=>pathErr(v)});if(!n0)return;const n=cleanPath(n0);
+  persist();ws.dirs.push(n);const p=n+'/main.py';ws.files[p]=ws.files[p]||'';show(p);persist()};
+async function delDir(d){if(!await askConfirm({title:'Excluir pasta',msg:'A pasta "'+d+'" e tudo que está dentro dela serão excluídos.',ok:'Excluir',danger:true}))return;
+  for(const p in ws.files)if(p.startsWith(d+'/'))delete ws.files[p];
+  ws.dirs=ws.dirs.filter(x=>x!==d&&!x.startsWith(d+'/'));ensure();persist();render()}
+$('clr').onclick=()=>$('out').innerHTML='';
+// ---- disco local ----
+async function readDir(h,b,nw){for await(const [n,e] of h.entries()){
+  if(n.startsWith('.')||['venv','env','__pycache__','node_modules'].includes(n))continue;
+  const p=b?b+'/'+n:n;
+  if(e.kind==='directory'){nw.dirs.push(p);await readDir(e,p,nw)}
+  else if(/\.(py|txt|csv|json|md)$/i.test(n))nw.files[p]=await(await e.getFile()).text()}}
+$('od').onclick=async()=>{
+  if(!window.showDirectoryPicker)return askConfirm({title:'Recurso indisponível',msg:'Este navegador não permite abrir pastas do computador. Use o Chrome ou o Edge no computador, ou o Exportar/Importar .zip.',ok:'Entendi',cancel:null});
+  try{const h=await showDirectoryPicker({mode:'readwrite'});const nw={files:{},dirs:[]};await readDir(h,'',nw);
+    if(!Object.keys(nw.files).length)nw.files['main.py']='';
+    nw.tabs=[];ws=nw;dh=h;resetDocs();show(Object.keys(ws.files)[0]);persist();say('📂 Pasta aberta: '+h.name,'sys')}
+  catch(e){if(e.name!=='AbortError')say(e.message,'err')}};
+async function saveDisk(){
+  persist();
+  if(!dh){
+    if(!window.showDirectoryPicker){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ws.files[cur]]));a.download=base(cur);a.click();return}
+    try{dh=await showDirectoryPicker({mode:'readwrite'})}catch(e){return}}
+  try{for(const p in ws.files){const parts=p.split('/');let d=dh;
+      for(const s of parts.slice(0,-1))d=await d.getDirectoryHandle(s,{create:true});
+      const w=await(await d.getFileHandle(parts.at(-1),{create:true})).createWritable();await w.write(ws.files[p]);await w.close()}
+    say('💾 Salvo em '+dh.name,'sys');render()}
+  catch(e){say('Erro ao salvar: '+e.message,'err')}}
+$('sd').onclick=saveDisk;
+// ---- autocomplete ----
+$('ac').checked=store.get('ide_ac',true);$('ac').onchange=()=>store.set('ide_ac',$('ac').checked);
+const KW='False None True and as assert break class continue def del elif else except finally for from global if import in is lambda not or pass raise return try while with yield'.split(' ');
+const BI='abs all any bool chr dict dir divmod enumerate filter float format getattr hasattr help hex id input int isinstance iter len list map max min next object open ord pow print range reversed round set setattr sorted str sum super tuple type zip Exception ValueError TypeError KeyError IndexError ZeroDivisionError FileNotFoundError'.split(' ');
+const SIG={print:"(*valores, sep=' ', end='\\n')",input:'(mensagem)',len:'(objeto)',range:'(inicio, fim, passo)',int:'(valor)',float:'(valor)',str:'(valor)',round:'(numero, casas)',sorted:'(iteravel, reverse=False)',enumerate:'(iteravel)',zip:'(a, b, ...)',open:"(arquivo, modo='r')",sum:'(iteravel)',min:'(a, b, ...)',max:'(a, b, ...)',abs:'(numero)',isinstance:'(obj, tipo)',map:'(funcao, iteravel)',filter:'(funcao, iteravel)'};
+const SNIP=[['for','for i in range(10):\n    ','laço for'],['while','while condicao:\n    ','laço while'],['if','if condicao:\n    ','condição'],['def','def nome(parametros):\n    ','função'],['class','class Nome:\n    def __init__(self):\n        ','classe'],['try','try:\n    \nexcept Exception as e:\n    print(e)','try/except'],['with','with open("arquivo.txt") as f:\n    ','abrir arquivo'],['main','if __name__ == "__main__":\n    ','bloco main']];
+const EXTRA='csv sqlite3 pathlib typing dataclasses functools turtle unittest';
+const MODS={
+ math:'pi e sqrt pow floor ceil sin cos tan log log10 exp factorial gcd fabs radians degrees hypot isqrt inf',
+ random:'random randint choice choices shuffle sample uniform seed randrange',
+ os:'path listdir getcwd mkdir remove rename environ system makedirs walk sep',
+ 'os.path':'join exists isfile isdir basename dirname splitext getsize abspath',
+ sys:'argv exit path version platform modules stdin stdout',
+ json:'load loads dump dumps',
+ time:'time sleep perf_counter strftime localtime ctime',
+ datetime:'datetime date time timedelta timezone',
+ 'datetime.datetime':'now today strptime strftime fromtimestamp year month day hour minute second weekday isoformat',
+ re:'match search findall sub split compile fullmatch finditer IGNORECASE',
+ collections:'Counter defaultdict deque OrderedDict namedtuple',
+ itertools:'product permutations combinations chain count cycle groupby accumulate zip_longest',
+ statistics:'mean median mode stdev variance',
+ string:'ascii_letters ascii_lowercase ascii_uppercase digits punctuation',
+ numpy:'array arange linspace zeros ones eye mean median std sum min max sqrt sin cos pi dot reshape random where unique sort argsort concatenate round abs cumsum',
+ pandas:'DataFrame Series read_csv read_json concat merge to_datetime date_range isna get_dummies',
+ 'matplotlib.pyplot':'plot show figure bar barh hist scatter pie xlabel ylabel title legend subplots savefig grid xlim ylim axhline text'};
+const TYPES={
+ str:'upper lower strip lstrip rstrip split join replace find count startswith endswith format title capitalize isdigit isalpha isnumeric center zfill splitlines',
+ list:'append extend insert remove pop index count sort reverse copy clear',
+ dict:'keys values items get update pop setdefault clear copy',
+ set:'add remove discard union intersection difference update pop clear',
+ file:'read readline readlines write close',
+ df:'head tail describe info shape columns dtypes groupby sort_values mean sum count isna dropna fillna merge apply plot to_csv iloc loc unique value_counts rename drop'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const acRender=(el,_,d)=>{el.innerHTML='<span class="hk">'+d.k+'</span>'+esc(d.text)+'<span class="hd">'+esc(d.d||'')+'</span>'};
+const snipHint=(c,data,it)=>{const ind=c.getLine(data.from.line).match(/^\s*/)[0];c.replaceRange(it.snippet.replace(/\n/g,'\n'+ind),data.from,data.to)};
+function imports(src){const al={};
+  for(const m of src.matchAll(/^\s*import\s+(.+)$/gm))for(const part of m[1].split(',')){const[a,b]=part.trim().split(/\s+as\s+/);if(a)al[b||a]=a}
+  for(const m of src.matchAll(/^\s*from\s+([\w.]+)\s+import\s+(.+)$/gm))for(const part of m[2].replace(/[()]/g,'').split(',')){const[a,b]=part.trim().split(/\s+as\s+/);if(a)al[b||a]=m[1]+'.'+a}
+  return al}
+function defsOf(src){const o=[];
+  for(const m of src.matchAll(/^(?:def|class)\s+(\w+)/gm))o.push({text:m[1],k:'ƒ',d:'',pri:0});
+  for(const m of src.matchAll(/^([A-Za-z_]\w*)\s*=/gm))o.push({text:m[1],k:'•',d:'',pri:1});return o}
+function inferType(name,src){let t=null;
+  for(const m of src.matchAll(new RegExp('^\\s*'+name+'\\s*=\\s*(.+)$','gm'))){const v=m[1].trim();
+    t=/^[rbf]?["']/.test(v)||/^(input|str)\(/.test(v)?'str':/^\[|^list\(/.test(v)?'list':/^\{.*:/.test(v)||/^dict\(/.test(v)?'dict':/^\{|^set\(/.test(v)?'set':/^open\(/.test(v)?'file':/\.(DataFrame|read_csv)\(/.test(v)?'df':t}
+  return t}
+function members(name,src){
+  const full=imports(src)[name]||name,mk=(l,d)=>l.split(' ').map(t=>({text:t,k:'▫',d,pri:0}));
+  if(MODS[full])return mk(MODS[full],full);
+  const f=Object.keys(ws.files).find(p=>base(p)===full+'.py');if(f)return defsOf(ws.files[f]);
+  if(name==='self'){const s=new Set();for(const m of src.matchAll(/self\.(\w+)/g))s.add(m[1]);for(const m of src.matchAll(/^\s+def\s+(\w+)/gm))s.add(m[1]);
+    return[...s].map(t=>({text:t,k:'▫',d:'self',pri:0}))}
+  if(/^\w+$/.test(name)){const t=inferType(name,src);if(t)return mk(TYPES[t],t)}
+  return[]}
+function modNames(){const s=new Set([...Object.keys(MODS),...EXTRA.split(' ')]);
+  pkgs.forEach(p=>s.add(p.replace(/-/g,'_')));Object.keys(ws.files).filter(p=>p.endsWith('.py')).forEach(p=>s.add(base(p).slice(0,-3)));
+  return[...s].map(t=>({text:t,k:'M',d:'',pri:0}))}
+function globalCands(src,word){
+  const m=new Map(),add=(t,k,d,pri)=>{if(t&&!m.has(t))m.set(t,{text:t,k,d:d||'',pri})};
+  for(const x of src.matchAll(/^\s*(?:async\s+)?(def|class)\s+(\w+)/gm))add(x[2],x[1]==='def'?'ƒ':'C','',0);
+  for(const [a,f] of Object.entries(imports(src)))add(a.split('.')[0],'M',f,0);
+  BI.forEach(b=>add(b,'B',SIG[b]||'',2));KW.forEach(k=>add(k,'K','',3));
+  for(const x of src.matchAll(/\b[A-Za-z_]\w{2,}\b/g))if(x[0]!==word)add(x[0],'•','',1);
+  const w=word.toLowerCase(),out=[...m.values()].filter(i=>i.text.toLowerCase().startsWith(w)&&i.text!==word);
+  for(const [key,body,desc] of SNIP)if(key.startsWith(w)&&key!==word)out.push({text:key,k:'⌘',d:desc,pri:1.5,snippet:body,hint:snipHint});
+  return out}
+function acHint(c){
+  const p=c.getCursor(),before=c.getLine(p.line).slice(0,p.ch),src=c.getValue();
+  const word=(before.match(/[A-Za-z_]\w*$/)||[''])[0],start=p.ch-word.length,pre=before.slice(0,start);
+  const fi=pre.match(/^\s*from\s+([\w.]+)\s+import\s+(?:\w+\s*,\s*)*$/),imp=pre.match(/^\s*(?:import|from)\s+[\w.]*$/),dm=pre.match(/([A-Za-z_][\w.]*)\.$/);
+  let list=fi?members(fi[1],src):imp?modNames():dm?members(dm[1],src):word?globalCands(src,word):[];
+  const w=word.toLowerCase();
+  list=list.filter(i=>i.text.toLowerCase().startsWith(w)&&i.text!==word).sort((a,b)=>a.pri-b.pri||a.text.localeCompare(b.text)).slice(0,25);
+  list.forEach(i=>i.render=acRender);
+  return{list,from:CodeMirror.Pos(p.line,start),to:p}}
+function acShow(c){if(!cur.endsWith('.py'))return;
+  c.showHint({hint:acHint,completeSingle:false,closeCharacters:/[\s()\[\]{};:>,=+\-*\/%<!"']/,
+    customKeys:{Up:(e,h)=>h.moveFocus(-1),Down:(e,h)=>h.moveFocus(1),PageUp:(e,h)=>h.moveFocus(-6),PageDown:(e,h)=>h.moveFocus(6),Tab:(e,h)=>h.pick(),Esc:(e,h)=>h.close()}})}
+cm.on('inputRead',(c,ch)=>{
+  if(!$('ac').checked||c.state.completionActive||!cur.endsWith('.py')||ch.origin==='paste'||ch.text.length!==1||ch.text[0].length!==1)return;
+  const t=ch.text[0],p=c.getCursor(),tk=c.getTokenAt(p);
+  if(/string|comment/.test(tk.type||''))return;
+  const b=c.getLine(p.line).slice(0,p.ch),w=b.match(/[A-Za-z_]\w*$/);
+  if((t==='.'&&/\w\.$/.test(b))||(w&&w[0].length>=2))acShow(c)});
+cm.addKeyMap({'Ctrl-Space':c=>acShow(c)});
+// ---- abas de arquivos e ferramentas do editor ----
+function renderTabs(){const box=$('ftabs');box.innerHTML='';
+  if(!ws.tabs.includes(cur))ws.tabs.push(cur);
+  for(const p of ws.tabs){const t=document.createElement('div');t.className='ft'+(p===cur?' on':'');t.title=p;t.setAttribute('role','tab');
+    t.innerHTML='<span>'+esc(base(p))+'</span>'+(ws.tabs.length>1?'<span class="x" title="Fechar aba">×</span>':'');
+    t.onclick=()=>{if(p!==cur)open_(p)};
+    const x=t.querySelector('.x');if(x)x.onclick=e=>{e.stopPropagation();closeTab(p)};
+    t.onauxclick=e=>{if(e.button===1&&ws.tabs.length>1)closeTab(p)};
+    box.appendChild(t);if(p===cur)setTimeout(()=>t.scrollIntoView({block:'nearest',inline:'nearest'}),0)}}
+let fsz=store.get('ide_fs',13.5);
+function applyFont(){document.documentElement.style.setProperty('--edfs',fsz+'px');cm.refresh()}
+$('fplus').onclick=()=>{fsz=Math.min(24,fsz+1);store.set('ide_fs',fsz);applyFont()};
+$('fminus').onclick=()=>{fsz=Math.max(10,fsz-1);store.set('ide_fs',fsz);applyFont()};
+$('bfind').onclick=()=>{cm.focus();cm.execCommand('find')};
+$('brepl').onclick=()=>{cm.focus();cm.execCommand('replace')};
+$('bcmt').onclick=()=>{cm.focus();cm.execCommand('toggleComment')};
+// ---- renomear / enviar ----
+async function renameFile(p){const n0=await askText({title:'Renomear arquivo',label:'Use / no caminho para mover para outra pasta',value:p,ok:'Renomear',validate:v=>{const q=cleanPath(v);return !q?'Digite um nome.':(q!==p&&q in ws.files)?'Já existe um arquivo com esse nome.':''}});if(!n0)return;const n=cleanPath(n0);if(!n||n===p||n in ws.files)return;
+  persist();ws.files[n]=ws.files[p];delete ws.files[p];if(docs[p]){docs[n]=docs[p];delete docs[p]}ws.tabs=ws.tabs.map(x=>x===p?n:x);if(cur===p)cur=n;persist();render()}
+async function renameDir(d){const n0=await askText({title:'Renomear pasta',label:'Use / para subpastas',value:d,ok:'Renomear',validate:v=>pathErr(v,d)});if(!n0)return;const n=cleanPath(n0);if(!n||n===d)return;persist();const pf=d+'/';
+  for(const p of Object.keys(ws.files))if(p.startsWith(pf)){const q=n+'/'+p.slice(pf.length);ws.files[q]=ws.files[p];delete ws.files[p];if(docs[p]){docs[q]=docs[p];delete docs[p]}ws.tabs=ws.tabs.map(x=>x===p?q:x);if(cur===p)cur=q}
+  ws.dirs=ws.dirs.map(x=>x===d?n:x.startsWith(pf)?n+'/'+x.slice(pf.length):x);persist();render()}
+$('up').onclick=()=>$('upf').click();
+$('upf').onchange=async e=>{persist();const d=dirname(cur);
+  for(const f of e.target.files)setFileText(d?d+'/'+f.name:f.name,await f.text());
+  e.target.value='';persist();render()};
+// ---- worker / execução ----
+let worker, ready=false, running=true, shown=0, answers=[], seed=0, ver='';
+const setSt=t=>{$('st').textContent=t;$('st').className=/Pronto/.test(t)?'ok':/Erro/.test(t)?'bad':'busy'};
+function sync(){py=ready&&!running;$('run').disabled=!py;$('runsel').disabled=!py;$('step').disabled=!py;exSync();$('inst').disabled=!py;$('stop').disabled=!(running&&ready);render()}
+let npShown=false;
+function noPy(m){setSt('Erro ao carregar Python');if(npShown)return;npShown=true;
+  say('Não foi possível iniciar o Python neste ambiente'+(m?' ('+String(m).slice(0,110)+')':'')+'.\n'+(navigator.onLine?'Pré-visualizações dentro de chats bloqueiam Web Workers e WebAssembly. Abra o app pelo navegador (Chrome, Edge ou Firefox).':'Você está sem internet e o Python ainda não foi salvo neste aparelho. Abra o app uma vez com internet para ativar o modo offline.'),'err')}
+// Com o Service Worker ativo, o worker do Python é servido como arquivo do site (pyworker.js),
+// assim os downloads dele (Pyodide, pacotes) também passam pelo cache offline.
+// Aberto como arquivo local (file://) ou sem Service Worker, usa um Blob como antes.
+async function makeWorker(viaBlob){
+  const code=$('wk').textContent;
+  if(!viaBlob&&/^https?:$/.test(location.protocol)&&navigator.serviceWorker&&navigator.serviceWorker.controller&&window.caches){
+    try{const u=new URL('pyworker.js',location.href).href;
+      await (await caches.open('pyide-worker')).put(u,new Response(code,{headers:{'Content-Type':'text/javascript'}}));
+      return new Worker(u)}catch(e){}}
+  return new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})))}
+async function startWorker(viaBlob){
+  ready=false;running=true;sync();setSt('Carregando Python…');
+  try{
+    worker=await makeWorker(viaBlob);
+    worker.onmessage=onMsg;
+    worker.onerror=e=>{if(!ready&&!viaBlob){try{worker.terminate()}catch(_){}startWorker(true)}else noPy(e&&e.message)};
+    worker.postMessage({t:'init',pkgs:[...pkgs]});
+  }catch(e){noPy(e.message)}
+}
+// ---- modo offline (PWA) ----
+function offUpdate(){const el=$('off');if(!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator)){el.textContent='';return}
+  const ctl=!!navigator.serviceWorker.controller;
+  if(!navigator.onLine){el.textContent=ctl?'Sem internet · usando cópia offline':'Sem internet';el.className='bk warn';return}
+  el.textContent=ctl?'Offline ✓':'Preparando offline…';el.className='bk';
+  el.title=ctl?'O app e o Python ficam salvos neste aparelho. Bibliotecas ficam disponíveis offline depois de usadas uma vez com internet.':'Na primeira visita o app baixa o que precisa. Recarregue a página uma vez para ativar o modo offline.'}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service Worker:',e));
+  navigator.serviceWorker.addEventListener('controllerchange',offUpdate)}
+addEventListener('online',offUpdate);addEventListener('offline',offUpdate);
+function onMsg({data:m}){
+  if(m.t==='out'){if(m.i>=shown){shown=m.i+1;if(testBuf)testBuf.push(m.text);else if(traceBuf)traceBuf[m.i]=m.text;else say(m.text,m.cls)}}
+  else if(m.t==='img'){if(m.i>=shown){shown=m.i+1;if(traceBuf)traceBuf[m.i]='[imagem]';else if(!testBuf)showImg(m.b64)}}
+  else if(m.t==='inst'){
+    if(m.s==='start')setSt('Instalando '+m.p+'…');
+    else{installing.delete(m.p);
+      if(m.s==='ok'){if(ready)say('✓ '+m.p+' instalado','sys');if(!pkgs.includes(m.p)){pkgs.push(m.p);store.set('ide_pkgs',pkgs)}}
+      else say('Falha ao instalar '+m.p+': '+m.msg+(navigator.onLine?'':' (sem internet: só dá para usar bibliotecas que já foram baixadas antes)'),'err');render()}}
+  else if(m.t==='ready'){ready=true;running=false;if(m.v)ver=m.v;sync();setSt('Pronto (Python '+ver+')')}
+  else if(m.t==='trace'){onTrace(m)}
+  else if(m.t==='pyerr'){if(testBuf)testErr=m.text;else showErr(m.text)}
+  else if(m.t==='need'){if(testWait){running=false;sync();settle('need')}else{setSt('Aguardando entrada…');askInput(m.prompt)}}
+  else if(m.t==='done'){running=false;sync();setSt('Pronto (Python '+ver+')');settle('done')}
+  else if(m.t==='fatal'){say(m.msg,'err');setSt('Erro ao carregar Python')}
+}
+function askInput(p){
+  const d=document.createElement('div'),s=document.createElement('span'),i=document.createElement('input');
+  s.textContent=p;d.append(s,i);$('out').appendChild(d);i.focus();$('out').scrollTop=1e9;
+  i.onkeydown=e=>{if(e.key==='Enter'){answers.push(i.value);d.remove();go()}};
+}
+let lastRun={mode:'file',code:'',off:0},errLine=null;
+function clearErr(){traceBuf=null;closeStep();if(errLine!==null){try{cm.removeLineClass(errLine,'background','errline')}catch(e){}errLine=null}}
+cm.on('change',clearErr);
+function go(){running=true;sync();setSt('Executando…');
+  worker.postMessage({t:'run',files:ws.files,cur,code:lastRun.code,mode:lastRun.mode,answers,seed,quiet:!!testBuf})}
+function run(){
+  if(!py)return;persist();
+  if(!cur.endsWith('.py'))return say('Selecione um arquivo .py para executar','err');
+  if(dh)saveDisk();say('▶ '+cur,'sys');shown=0;answers=[];seed=Date.now()%1000000;
+  lastRun={mode:'file',code:ws.files[cur],off:0};clearErr();go()}
+function selCode(){
+  if(cm.somethingSelected())return{code:cm.getSelection(),start:cm.getCursor('from').line};
+  const L=cm.getCursor().line,ln=i=>cm.getLine(i),ind=x=>x.match(/^\s*/)[0].length;let b=L;
+  if(/:\s*$/.test(ln(L).replace(/#.*$/,'')))while(b+1<cm.lineCount()&&(ln(b+1).trim()===''||ind(ln(b+1))>ind(ln(L))))b++;
+  while(b>L&&ln(b).trim()==='')b--;
+  const t=[];for(let i=L;i<=b;i++)t.push(ln(i));return{code:t.join('\n'),start:L,end:b}}
+function runSel(){
+  if(!py||!cur.endsWith('.py'))return;persist();
+  const s=selCode(),ls=s.code.split('\n'),ind=x=>x.match(/^\s*/)[0].length;
+  const mi=Math.min(1e9,...ls.filter(x=>x.trim()).map(ind));
+  const code=ls.map(x=>x.slice(Math.min(mi,ind(x)))).join('\n');
+  if(!code.trim())return;
+  say('▶ '+(ls.length>1?'seleção':code.trim().slice(0,60)),'sys');
+  shown=0;answers=[];seed=Date.now()%1000000;lastRun={mode:'sel',code,off:s.start};clearErr();go();
+  if(s.end!==undefined)cm.setCursor(Math.min(s.end+1,cm.lineCount()-1),0)}
+cm.addKeyMap({'Shift-Enter':runSel});$('runsel').onclick=runSel;
+function explain(t,m){
+  const g=re=>(m.match(re)||[])[1];
+  const E={
+   SyntaxError:()=>/never closed/.test(m)?'Um parêntese, colchete ou chave foi aberto e nunca fechado. Confira a linha indicada e as anteriores.':/unterminated string/.test(m)?'Faltou fechar as aspas de um texto.':/expected ':'/.test(m)?"Faltou ':' no fim da linha (if, elif, else, for, while, def, class).":/forgot a comma/.test(m)?'Parece faltar uma vírgula entre os itens.':"O Python não entendeu como esta linha foi escrita. Verifique parênteses e aspas, o ':' no fim de if/for/def e se usou '==' (comparar) em vez de '=' (atribuir) dentro de um if.",
+   IndentationError:()=>/unexpected indent/.test(m)?'Há espaços a mais no começo desta linha.':/expected an indented block/.test(m)?"Depois de uma linha terminada em ':' o código seguinte precisa estar recuado (4 espaços).":'A indentação (espaços no começo das linhas) está inconsistente. Use sempre 4 espaços por nível.',
+   NameError:()=>'Você usou "'+g(/name '(.+?)' is not defined/)+'", mas ele ainda não existe. Confira se digitou o nome igual (maiúsculas importam), se criou a variável antes desta linha ou se faltou um import.',
+   UnboundLocalError:()=>'Uma variável dentro da função foi usada antes de receber um valor. Atribua um valor a ela antes de usar.',
+   TypeError:()=>/ellipsis/i.test(m)?'Ainda há "..." no código: troque pelas suas respostas.':/unsupported operand|can only concatenate|must be str|not supported between/.test(m)?'Você misturou tipos diferentes numa operação (ex.: número com texto). Converta antes com int(), float() ou str(). Lembre: input() sempre devolve texto.':/not callable/.test(m)?'Você usou () em algo que não é função. Talvez uma variável tenha o mesmo nome de uma função (ex.: sum = 0 e depois sum(...)).':/positional argument/.test(m)?'A quantidade de argumentos passados não bate com a da função. Confira os parâmetros do def.':/not subscriptable/.test(m)?'Você usou [ ] em algo que não é lista, texto ou dicionário (talvez seja None, que vem de uma função sem return).':/not iterable/.test(m)?'Você tentou percorrer algo que não é uma sequência (lista, texto, range...).':'Um valor do tipo errado foi usado numa operação ou função.',
+   ValueError:()=>/invalid literal|could not convert/.test(m)?'Não deu para converter "'+(g(/: '(.*)'$/)||'')+'" em número. O texto precisa ter só dígitos (e ponto, no caso de float).':/values to unpack/.test(m)?'A quantidade de valores é diferente da quantidade de variáveis na atribuição.':'O valor tem o tipo certo, mas um conteúdo inválido para esta operação.',
+   ZeroDivisionError:()=>'Divisão por zero não existe. Verifique o divisor antes de dividir (ex.: if b != 0).',
+   IndexError:()=>'Você pediu uma posição que não existe. Uma lista com N itens tem posições de 0 até N-1 (e -1 é o último).',
+   KeyError:()=>'A chave '+m+' não existe no dicionário. Use dicionario.get(chave) ou teste com "chave in dicionario".',
+   AttributeError:()=>{const a=m.match(/'(\w+)' object has no attribute '(\w+)'/);return a?'O tipo "'+a[1]+'" não tem "'+a[2]+'". Confira o nome do método (maiúsculas importam) e o tipo da variável — ela pode ser None.':'Você tentou usar um atributo ou método que não existe nesse objeto.'},
+   ModuleNotFoundError:()=>'A biblioteca "'+g(/No module named '(.+?)'/)+'" não está disponível. Instale na aba Bibliotecas (ou no campo pip install). Se for um arquivo seu, confira o nome e a pasta.',
+   ImportError:()=>'O nome "'+g(/cannot import name '(.+?)'/)+'" não existe nesse módulo. Confira a grafia.',
+   FileNotFoundError:()=>'Arquivo ou pasta não encontrado. O caminho é relativo à pasta do arquivo em execução. Use "⬆ Enviar dados" para colocar o arquivo aqui e confira o nome.',
+   RecursionError:()=>'A função chamou a si mesma sem parar. Falta uma condição de parada (caso base).',
+   KeyboardInterrupt:()=>'Entrada cancelada.'};
+  return E[t]?E[t]():null}
+function showErr(text){
+  if(!/Traceback|File "/.test(text))return say(text,'err');
+  const keep=[];let skip=false;
+  for(const l of text.split('\n')){if(/^\s{2}File "/.test(l))skip=/_pyodide|\/lib\/python/.test(l);if(!skip)keep.push(l)}
+  const off=lastRun.off||0;
+  say(keep.join('\n').replace(/File "<exec>", line (\d+)/g,(_,n)=>'Linha '+(+n+off)).replace(/File "\/home\/pyodide\//g,'File "').trim(),'err');
+  const ms=[...text.matchAll(/File "<exec>", line (\d+)/g)];
+  if(ms.length&&!lastRun.demo){const i=+ms[ms.length-1][1]-1+off;if(i>=0&&i<cm.lineCount()){clearErr();cm.addLineClass(i,'background','errline');errLine=i;cm.scrollIntoView({line:i,ch:0},80)}}
+  const mm=text.trim().split('\n').pop().match(/^([\w.]+)(?::\s*(.*))?$/);
+  const tip=mm&&explain(mm[1],mm[2]||'');if(tip)say('💡 '+tip,'tip')}
+// ---- células (# %%) ----
+let cw=[],cwT=null;
+function cellMarks(){const r=[];for(let i=0;i<cm.lineCount();i++)if(/^#\s*%%/.test(cm.getLine(i)))r.push(i);return r}
+function cellRange(line){let a=0,b=cm.lineCount()-1;for(const m of cellMarks()){if(m<=line)a=m;else{b=m-1;break}}return[a,b]}
+function drawCells(){cw.forEach(w=>w.clear());cw=[];if(!cur.endsWith('.py'))return;
+  for(const m of cellMarks()){const b=document.createElement('button');b.className='cellbtn';b.textContent='▶ Executar célula';
+    b.onclick=()=>{const[a,z]=cellRange(m);runRange(a,z)};cw.push(cm.addLineWidget(m,b,{above:true}))}}
+cm.on('change',()=>{clearTimeout(cwT);cwT=setTimeout(drawCells,300)});
+function runRange(a,b){
+  if(!py||!cur.endsWith('.py'))return;persist();
+  const code=cm.getRange({line:a,ch:0},{line:b,ch:1e9});if(!code.trim())return;
+  say('▶ célula (linha '+(a+1)+')','sys');shown=0;answers=[];seed=Date.now()%1000000;
+  lastRun={mode:'sel',code,off:a};clearErr();go()}
+function cellRun(){if(cur.endsWith('.py')&&cellMarks().length){const[a,b]=cellRange(cm.getCursor().line);runRange(a,b)}else run()}
+cm.addKeyMap({'Ctrl-Enter':cellRun,'Cmd-Enter':cellRun});
+$('addcell').onclick=()=>{const l=cm.getCursor().line;cm.replaceRange('\n# %%\n',{line:l,ch:cm.getLine(l).length});cm.setCursor(l+2,0);cm.focus()};
+// ---- passo a passo ----
+let tsteps=[],tix=0,traceBuf=null,tplay=null,stepLine=null;
+function clearStepLine(){if(stepLine!==null){try{cm.removeLineClass(stepLine,'background','stepline')}catch(e){}stepLine=null}}
+function closeStep(){clearInterval(tplay);tplay=null;$('sa').textContent='⏵ Auto';
+  if($('stepbar').style.display!=='none'){$('stepbar').style.display='none';clearStepLine();cm.refresh()}}
+cm.on('change',closeStep);
+function startTrace(){
+  if(!py||!cur.endsWith('.py'))return;persist();clearErr();
+  say('👣 Passo a passo: '+cur,'sys');shown=0;answers=[];seed=Date.now()%1000000;traceBuf=[];
+  lastRun={mode:'trace',code:ws.files[cur],off:0};go()}
+function onTrace(m){
+  if(!m.steps.length){say('Nada para mostrar passo a passo.','tip');return}
+  tsteps=m.steps;$('stepbar').style.display='block';cm.refresh();showStep(0);
+  if(m.trunc)say('⚠ Muitos passos: mostrando só os primeiros '+m.steps.length+'.','tip')}
+function showStep(i){
+  if(!tsteps.length)return;tix=Math.max(0,Math.min(i,tsteps.length-1));
+  const s=tsteps[tix],pr=tix>0?tsteps[tix-1]:null;
+  clearStepLine();stepLine=s[0]-1;cm.addLineClass(stepLine,'background','stepline');cm.scrollIntoView({line:stepLine,ch:0},60);
+  $('ss').max=tsteps.length-1;$('ss').value=tix;
+  $('si').textContent='Passo '+(tix+1)+'/'+tsteps.length+' · vai executar a linha '+s[0]+(s[1]!=='<module>'?' (dentro de '+s[1]+'())':'');
+  const pv=pr&&pr[1]===s[1]?pr[2]:{};
+  const rows=Object.entries(s[2]).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="'+(pv[k]!==v?'ch':'')+'">'+esc(v)+'</td></tr>').join('');
+  $('sv').innerHTML=rows?'<table>'+rows+'</table>':'<small>Nenhuma variável ainda</small>';
+  $('so').textContent=(traceBuf||[]).slice(0,s[3]).join('\n')}
+$('step').onclick=startTrace;$('sp').onclick=()=>showStep(tix-1);$('sn').onclick=()=>showStep(tix+1);
+$('ss').oninput=e=>showStep(+e.target.value);$('sx').onclick=closeStep;
+$('sa').onclick=()=>{if(tplay){clearInterval(tplay);tplay=null;$('sa').textContent='⏵ Auto'}
+  else{$('sa').textContent='⏸ Pausar';tplay=setInterval(()=>{if(tix>=tsteps.length-1){clearInterval(tplay);tplay=null;$('sa').textContent='⏵ Auto'}else showStep(tix+1)},600)}};
+// ---- exercícios ----
+// Campos: id, mod (módulo), t (título), learn (aula), ex (exemplo executável), exp (explicação do exemplo),
+// warn (erros comuns), d (missão), h (dicas, em ordem), start (código inicial), sol (solução), solExp (explicação),
+// io: [[entradas], saída esperada]  ou  fn: [[chamada, repr esperado]],  req: [[regex, mensagem, flags?]]
+const C=String.raw;
+const tabu=n=>[...Array(10)].map((_,i)=>n+' x '+(i+1)+' = '+n*(i+1)).join('\n');
+const EXMODS=['Primeiros passos','Variáveis','Conversando com o usuário','Tomando decisões','Repetições','Trabalhando com textos','Listas','Funções','Dicionários'];
+const EX=[
+// ===== 1. Primeiros passos =====
+{id:'ola',mod:0,t:'Mostrando texto: print',
+ learn:"Um programa é uma lista de instruções que o computador executa **de cima para baixo**, uma linha por vez.\n\nA primeira instrução que você vai aprender é o `print()`. Ela **mostra algo na tela** (aqui, no Console). O texto que você quer mostrar vai **entre aspas**, dentro dos parênteses.\n\nEm programação, um texto entre aspas se chama **string**.",
+ ex:C`print("Oi!")
+print("Estou aprendendo Python")`,
+ exp:["`print(\"Oi!\")` mostra Oi! no Console. As aspas não aparecem: elas só marcam onde o texto começa e termina.","Cada `print` escreve numa linha nova, por isso a segunda frase aparece embaixo da primeira."],
+ warn:["Esquecer as aspas: `print(Oi)` dá erro, porque o Python acha que Oi é o nome de alguma coisa que ele não conhece.","Escrever `Print` com P maiúsculo. O Python diferencia maiúsculas de minúsculas.","Abrir as aspas e não fechar: `print(\"Oi)`."],
+ d:"Mostre na tela exatamente a frase:\nOlá, mundo!",
+ h:['O texto vai entre aspas, dentro dos parênteses do print.','Fica assim: print("Olá, mundo!"). Confira a vírgula, o acento e a exclamação.'],
+ start:C`# Linhas que começam com # são comentários: o Python ignora.
+# Use comentários para fazer anotações no seu código.
+
+# Troque os ... pelo texto entre aspas
+print(...)
+`,
+ sol:C`print("Olá, mundo!")
+`,
+ solExp:["Uma única instrução: o `print` recebe a string \"Olá, mundo!\" e mostra o conteúdo dela no Console."],
+ io:[[[],'Olá, mundo!']]},
+
+{id:'linhas',mod:0,t:'Várias instruções em sequência',
+ learn:"Um programa pode ter quantas instruções você quiser. O Python executa **uma depois da outra**, na ordem em que aparecem no código.\n\nSe quiser uma linha em branco na saída, use `print()` sem nada dentro.",
+ ex:C`print("Linha 1")
+print()
+print("Linha 3")`,
+ exp:["Primeiro aparece Linha 1.","`print()` vazio mostra uma linha em branco.","Por último aparece Linha 3."],
+ warn:["Colocar duas instruções na mesma linha do código. Cada `print` fica na sua própria linha.","Esquecer de fechar o parêntese no fim do `print`."],
+ d:"Mostre estas duas frases, cada uma em uma linha:\nMeu primeiro programa\nEstou aprendendo Python",
+ h:['Você vai precisar de dois print, um para cada frase.','print("Meu primeiro programa") e, na linha de baixo, print("Estou aprendendo Python")'],
+ start:C`# Escreva um print para cada linha da saída
+
+`,
+ sol:C`print("Meu primeiro programa")
+print("Estou aprendendo Python")
+`,
+ solExp:["O primeiro `print` mostra a primeira frase.","O segundo `print` roda logo depois e mostra a segunda frase numa linha nova."],
+ io:[[[],'Meu primeiro programa\nEstou aprendendo Python']]},
+
+{id:'contas',mod:0,t:'Fazendo contas',
+ learn:"O Python também é uma calculadora. Os operadores básicos são: `+` soma, `-` subtração, `*` multiplicação e `/` divisão.\n\nNúmeros são escritos **sem aspas**. Compare:\n`print(2 + 3)` mostra 5, porque o Python fez a conta.\n`print(\"2 + 3\")` mostra 2 + 3, porque entre aspas é só um texto.\n\nO Python usa **ponto** como separador decimal (2.5, e não 2,5). E a divisão com `/` sempre dá um número com ponto: `10 / 2` vale `5.0`.",
+ ex:C`print(2 + 3)
+print("2 + 3")
+print(10 / 4)
+print((2 + 3) * 4)`,
+ exp:["Mostra 5: sem aspas, o Python calcula.","Mostra 2 + 3: com aspas é texto, e nada é calculado.","Mostra 2.5: a divisão sempre dá um número com ponto.","Mostra 20: como na matemática, o que está entre parênteses é feito primeiro."],
+ warn:["Usar `x` para multiplicar. Em Python a multiplicação é `*`.","Colocar a conta entre aspas: aí o Python mostra o texto em vez do resultado.","Usar vírgula nos decimais: escreva 2.5, e não 2,5."],
+ d:"Use o Python para calcular e mostrar, cada resultado em uma linha:\n1) 12 vezes 8\n2) 100 menos 37",
+ h:['A multiplicação é com *: print(12 * 8)','Na segunda linha: print(100 - 37)'],
+ req:[["\\*","Faça a conta com o operador * em vez de escrever o resultado pronto."],["\\d\\s*-\\s*\\d","Faça a subtração com o operador -."]],
+ start:C`# Linha 1: 12 vezes 8
+print(...)
+# Linha 2: 100 menos 37
+print(...)
+`,
+ sol:C`print(12 * 8)
+print(100 - 37)
+`,
+ solExp:["`12 * 8` é calculado pelo Python e o `print` mostra 96.","`100 - 37` dá 63, mostrado na linha seguinte."],
+ io:[[[],'96\n63']]},
+
+// ===== 2. Variáveis =====
+{id:'variavel',mod:1,t:'Guardando valores: variáveis',
+ learn:"Uma **variável** é um nome que guarda um valor, como uma etiqueta numa caixa. Você cria uma variável com o sinal `=`:\n`cidade = \"Recife\"`\n\nLeia o `=` como **\"recebe\"**: a variável cidade recebe o texto \"Recife\". Depois, é só escrever o nome da variável, **sem aspas**, para usar o valor guardado.\n\nNo `print` você pode mostrar várias coisas de uma vez, separando por vírgula. O Python coloca um espaço entre elas sozinho.",
+ ex:C`cidade = "Recife"
+print(cidade)
+print("Eu moro em", cidade)`,
+ exp:["A variável cidade passa a guardar o texto \"Recife\".","`print(cidade)` mostra Recife. Sem aspas, o Python procura uma variável com esse nome.","Mostra Eu moro em Recife: a vírgula junta as partes com um espaço."],
+ warn:["Pôr aspas no nome da variável: `print(\"cidade\")` mostra a palavra cidade, e não o valor guardado.","Usar a variável antes de criá-la. O Python lê de cima para baixo.","Nomes de variável não podem ter espaço nem começar com número. Use `nome_completo`, e não `nome completo`."],
+ d:"Crie uma variável chamada linguagem com o texto Python e use a variável para mostrar:\nEu estou aprendendo Python",
+ h:['Crie a variável: linguagem = "Python"','Mostre: print("Eu estou aprendendo", linguagem)'],
+ req:[["linguagem\\s*=\\s*[\"']","Crie a variável linguagem guardando o texto \"Python\"."],["print\\(.*\\blinguagem\\b","Use a variável linguagem dentro do print, em vez de escrever Python direto na frase."]],
+ start:C`# PASSO 1: crie a variável linguagem com o texto "Python"
+linguagem = ...
+
+# PASSO 2: mostre a frase usando a variável
+print(...)
+`,
+ sol:C`linguagem = "Python"
+print("Eu estou aprendendo", linguagem)
+`,
+ solExp:["A variável linguagem recebe o texto \"Python\".","O `print` junta o texto fixo com o valor da variável, separados por um espaço."],
+ io:[[[],'Eu estou aprendendo Python']]},
+
+{id:'fstring',mod:1,t:'Montando frases: f-string',
+ learn:"Juntar com vírgulas funciona, mas sempre coloca um espaço entre as partes. Quando você quer controlar exatamente onde cada valor entra, use a **f-string**: coloque um `f` antes das aspas e escreva as variáveis entre chaves `{ }`.\n`f\"Olá, {nome}!\"`\n\nO Python troca `{nome}` pelo valor da variável. Tudo que está fora das chaves aparece do jeito que foi escrito.",
+ ex:C`animal = "gato"
+idade = 3
+print(f"Meu {animal} tem {idade} anos.")
+print(f"{animal}{idade}")`,
+ exp:["animal guarda um texto.","idade guarda um número (sem aspas).","O `f` antes das aspas avisa que há variáveis entre chaves. Resultado: Meu gato tem 3 anos.","Sem nada entre as chaves, os valores ficam colados: gato3."],
+ warn:["Esquecer o `f` antes das aspas: aparece {animal} na tela, literalmente.","Usar parênteses ou colchetes no lugar das chaves.","Colocar o `f` depois das aspas. Ele vem antes e colado: `f\"...\"`."],
+ d:"As variáveis produto e preco já estão prontas. Use uma f-string para mostrar:\nO caderno custa 12 reais",
+ h:['Comece com print(f"...")','Fica: print(f"O {produto} custa {preco} reais")'],
+ req:[["\\bf[\"']","Use uma f-string (um f antes das aspas)."]],
+ start:C`produto = "caderno"
+preco = 12
+
+# Mostre a frase usando as duas variáveis dentro de uma f-string
+print(...)
+`,
+ sol:C`produto = "caderno"
+preco = 12
+print(f"O {produto} custa {preco} reais")
+`,
+ solExp:["A variável produto já vinha pronta.","A variável preco também.","Na f-string, `{produto}` vira caderno e `{preco}` vira 12. O resto do texto aparece igual."],
+ io:[[[],'O caderno custa 12 reais']]},
+
+{id:'calcvar',mod:1,t:'Contas com variáveis',
+ learn:"Variáveis também guardam números, e você pode fazer contas com elas. O resultado de uma conta pode ser guardado em **outra variável**, para usar depois.\n\nDentro das chaves de uma f-string também cabe uma conta: `f\"{a + b}\"`.",
+ ex:C`preco = 25
+quantidade = 3
+total = preco * quantidade
+print(f"Total: {total}")`,
+ exp:["preco guarda 25 (número, sem aspas).","quantidade guarda 3.","total recebe o resultado de 25 * 3, ou seja, 75.","Mostra Total: 75."],
+ warn:["Guardar o número entre aspas: `preco = \"25\"` vira texto, e a conta não funciona como você espera.","Fazer a conta antes de criar as variáveis. As linhas que dão valor vêm primeiro."],
+ d:"Um terreno retangular tem largura 8 e comprimento 5. Calcule a área (largura vezes comprimento), guarde na variável area e mostre:\nÁrea: 40",
+ h:['area = largura * comprimento','print(f"Área: {area}")'],
+ req:[["area\\s*=\\s*\\w","Guarde o resultado na variável area."]],
+ start:C`largura = 8
+comprimento = 5
+
+# PASSO 1: calcule a área e guarde em area
+area = ...
+
+# PASSO 2: mostre "Área: " seguido do valor
+print(...)
+`,
+ sol:C`largura = 8
+comprimento = 5
+area = largura * comprimento
+print(f"Área: {area}")
+`,
+ solExp:["largura guarda 8.","comprimento guarda 5.","area recebe 8 * 5, que é 40.","A f-string coloca o valor de area depois do texto \"Área: \"."],
+ io:[[[],'Área: 40']]},
+
+{id:'atualizar',mod:1,t:'Mudando o valor de uma variável',
+ learn:"Uma variável pode receber um valor novo a qualquer momento. O valor antigo é substituído.\n\nUm truque muito usado é atualizar a variável **a partir dela mesma**:\n`pontos = pontos + 5`\n\nLeia assim: \"pontos recebe o valor atual de pontos, mais 5\". O Python primeiro calcula o lado direito do `=` e só depois guarda o resultado.\n\nExiste um atalho que faz a mesma coisa: `pontos += 5`. Também vale `-=` (tirar) e `*=` (multiplicar).",
+ ex:C`vidas = 3
+print(vidas)
+vidas = vidas - 1
+print(vidas)
+vidas += 2
+print(vidas)`,
+ exp:["vidas começa com 3.","Mostra 3.","Calcula 3 - 1 e guarda o resultado (2) em vidas.","Mostra 2.","Atalho para `vidas = vidas + 2`: agora vale 4.","Mostra 4."],
+ warn:["Escrever só `pontos + 5`: o Python calcula, mas não guarda o resultado em lugar nenhum.","Esquecer que o lado direito do `=` é calculado primeiro, usando o valor antigo."],
+ d:"Um jogador começa com 10 pontos. Ele ganha 5 pontos e depois perde 3. Atualize a variável pontos a cada passo e no final mostre:\nPontos: 12",
+ h:['Ganhar 5: pontos = pontos + 5 (ou pontos += 5)','Perder 3: pontos = pontos - 3 (ou pontos -= 3)','No fim: print(f"Pontos: {pontos}")'],
+ req:[["pontos\\s*(\\+=|=\\s*pontos\\s*\\+)\\s*5","Atualize a variável para somar os 5 pontos (pontos += 5)."],["pontos\\s*(-=|=\\s*pontos\\s*-)\\s*3","Atualize a variável para tirar os 3 pontos (pontos -= 3)."]],
+ start:C`pontos = 10
+
+# PASSO 1: o jogador ganhou 5 pontos
+...
+
+# PASSO 2: o jogador perdeu 3 pontos
+...
+
+# PASSO 3: mostre o resultado
+print(...)
+`,
+ sol:C`pontos = 10
+pontos += 5
+pontos -= 3
+print(f"Pontos: {pontos}")
+`,
+ solExp:["pontos começa em 10.","`pontos += 5` faz pontos virar 15.","`pontos -= 3` faz pontos virar 12.","Mostra o valor final."],
+ io:[[[],'Pontos: 12']]},
+
+// ===== 3. Conversando com o usuário =====
+{id:'saudacao',mod:2,t:'Lendo o que o usuário digita: input',
+ learn:"Até aqui os valores estavam fixos no código. Com o `input()`, o **usuário digita** um valor enquanto o programa roda. O programa pausa, espera a pessoa digitar e apertar Enter, e o `input()` **devolve** o que foi digitado.\n\nPara não perder esse valor, guarde numa variável:\n`nome = input()`\n\nVocê pode colocar uma mensagem dentro dos parênteses para orientar quem vai digitar: `input(\"Qual é o seu nome? \")`. Essa mensagem é opcional, e o verificador dos exercícios não a considera.",
+ ex:C`cidade = input("Em que cidade você mora? ")
+print(f"{cidade} é uma ótima cidade!")`,
+ exp:["Mostra a pergunta, espera você digitar e guarda a resposta em cidade.","Usa a resposta numa f-string."],
+ warn:["Chamar `input()` sem guardar numa variável: o valor digitado se perde.","Achar que o programa travou. Quando aparece um campo no Console, ele está esperando você digitar e apertar Enter."],
+ d:"Leia um nome e mostre uma saudação no formato:\nOlá, NOME!\nEx.: se digitarem Ana, mostre Olá, Ana!",
+ h:['Passo 1: nome = input()','Passo 2: print(f"Olá, {nome}!")'],
+ req:[["input\\(","Use input() para ler o nome."]],
+ start:C`# PASSO 1: leia o nome e guarde na variável nome
+nome = ...
+
+# PASSO 2: mostre "Olá, NOME!" usando uma f-string
+print(...)
+`,
+ sol:C`nome = input()
+print(f"Olá, {nome}!")
+`,
+ solExp:["`input()` espera a digitação e o texto vai para a variável nome.","A f-string monta a saudação com o nome no meio."],
+ io:[[['Ana'],'Olá, Ana!'],[['Carlos'],'Olá, Carlos!']]},
+
+{id:'idade',mod:2,t:'Texto vira número: int()',
+ learn:"Um detalhe importante: o `input()` **sempre devolve texto**, mesmo quando a pessoa digita um número. E texto não faz conta: `\"20\" + \"5\"` dá `\"205\"`, porque os textos são colados.\n\nPara transformar o texto em um número inteiro, use `int()`:\n`idade = int(input())`\n\nO Python resolve **de dentro para fora**: primeiro o `input()` lê o texto, depois o `int()` converte esse texto em número.",
+ ex:C`texto = "20"
+print(texto + "5")
+numero = int(texto)
+print(numero + 5)`,
+ exp:["texto guarda \"20\", que é um texto (está entre aspas).","Mostra 205: somar textos cola um no outro.","`int()` converte o texto \"20\" no número 20.","Mostra 25: agora sim é uma conta."],
+ warn:["Esquecer o `int()`: a conta com o valor lido dá erro (TypeError).","Errar nos parênteses: são dois pares, um do `input` e um do `int`: `int(input())`."],
+ d:"Leia a idade de uma pessoa e mostre quantos anos ela terá daqui a 10 anos, neste formato:\nDaqui a 10 anos você terá 35 anos.\n(exemplo para quem digitou 25)",
+ h:['idade = int(input())','A conta idade + 10 pode ir direto dentro das chaves: {idade + 10}'],
+ req:[["int\\(","Converta o valor lido com int()."]],
+ start:C`# PASSO 1: leia a idade e converta para número
+idade = ...
+
+# PASSO 2: mostre a frase com a idade + 10
+print(...)
+`,
+ sol:C`idade = int(input())
+print(f"Daqui a 10 anos você terá {idade + 10} anos.")
+`,
+ solExp:["`int(input())` lê o texto digitado e converte em número.","Dentro das chaves, o Python calcula idade + 10 antes de montar a frase."],
+ io:[[['25'],'Daqui a 10 anos você terá 35 anos.'],[['0'],'Daqui a 10 anos você terá 10 anos.'],[['41'],'Daqui a 10 anos você terá 51 anos.']]},
+
+{id:'soma',mod:2,t:'Lendo vários valores',
+ learn:"Cada `input()` lê **uma** linha. Para ler dois valores, use dois `input()`, um em cada linha do código, cada um guardado na sua própria variável.\n\nOs valores são lidos na mesma ordem em que os `input()` aparecem.",
+ ex:C`ano_atual = int(input("Ano atual: "))
+ano_nascimento = int(input("Ano em que nasceu: "))
+print(ano_atual - ano_nascimento)`,
+ exp:["Lê o primeiro número.","Lê o segundo número.","Mostra a diferença entre eles (a idade aproximada)."],
+ warn:["Ler os dois valores no mesmo `input()`: ele devolve tudo como um único texto.","Converter só um dos valores com `int()` e esquecer o outro."],
+ d:"Leia dois números inteiros (um por linha) e mostre a soma deles.\nEx.: entradas 2 e 3 → saída 5",
+ h:['Cada leitura é int(input()).','a = int(input()) e b = int(input())','Por fim: print(a + b)'],
+ start:C`# PASSO 1: leia o primeiro número (converta com int)
+a = ...
+# PASSO 2: leia o segundo número
+b = ...
+# PASSO 3: mostre a soma
+print(...)
+`,
+ sol:C`a = int(input())
+b = int(input())
+print(a + b)
+`,
+ solExp:["Lê e converte o primeiro número.","Lê e converte o segundo.","Mostra a soma."],
+ io:[[['2','3'],'5'],[['-1','1'],'0'],[['10','25'],'35']]},
+
+{id:'media',mod:2,t:'Números decimais: float',
+ learn:"O `int()` só aceita números inteiros. Para números com casas decimais (como 7.5), use `float()`.\n\nContas com decimais podem gerar resultados com muitas casas, como `6.666666666666667`. Para mostrar com um número fixo de casas, escreva `:.Nf` dentro das chaves da f-string:\n`f\"{valor:.1f}\"` → 1 casa decimal\n`f\"{valor:.2f}\"` → 2 casas decimais\n\nCuidado com a ordem das contas: `*` e `/` são feitas antes de `+` e `-`. Para somar primeiro, use parênteses: `(a + b) / 2`.",
+ ex:C`preco = float(input("Preço: "))
+desconto = preco * 0.1
+print(f"Desconto: R$ {desconto:.2f}")`,
+ exp:["Lê um preço que pode ter casas decimais.","Calcula 10% do preço.","Mostra o desconto com exatamente 2 casas decimais."],
+ warn:["Escrever `n1 + n2 / 2` sem parênteses: o Python divide só o n2 e depois soma.","Digitar com vírgula (7,5): o `float()` só entende ponto."],
+ d:"Leia duas notas e mostre a média delas com 1 casa decimal.\nEx.: 7 e 8 → 7.5",
+ h:['Leia cada nota com float(input()).','A média é (n1 + n2) / 2, com parênteses.','Mostre com f"{media:.1f}"'],
+ req:[["float\\(","Leia as notas com float()."]],
+ start:C`# PASSO 1: leia as duas notas com float(input())
+n1 = ...
+n2 = ...
+# PASSO 2: calcule a média
+media = ...
+# PASSO 3: mostre com 1 casa decimal
+print(...)
+`,
+ sol:C`n1 = float(input())
+n2 = float(input())
+media = (n1 + n2) / 2
+print(f"{media:.1f}")
+`,
+ solExp:["Lê a primeira nota como decimal.","Lê a segunda nota.","Os parênteses garantem que a soma acontece antes da divisão.","`:.1f` mostra a média com 1 casa decimal."],
+ io:[[['7','8'],'7.5'],[['5','5'],'5.0'],[['6','7'],'6.5']]},
+
+// ===== 4. Tomando decisões =====
+{id:'comparacoes',mod:3,t:'Verdadeiro ou falso: comparações',
+ learn:"Antes de tomar decisões, o programa precisa fazer perguntas. Uma **comparação** responde `True` (verdadeiro) ou `False` (falso).\n\n`>` maior · `<` menor · `>=` maior ou igual · `<=` menor ou igual · `==` igual · `!=` diferente\n\nAtenção: `=` (um sinal) **guarda** um valor numa variável. `==` (dois sinais) **compara** dois valores.",
+ ex:C`print(5 > 3)
+print(2 == 3)
+print(10 != 7)
+nome = "Ana"
+print(nome == "Ana")`,
+ exp:["5 é maior que 3? Sim: True.","2 é igual a 3? Não: False.","10 é diferente de 7? Sim: True.","nome guarda \"Ana\".","Textos também podem ser comparados: True."],
+ warn:["Usar `=` para comparar. Para perguntar se é igual, use `==`.","Escrever `true` com minúscula. Em Python é `True` e `False`, com a primeira letra maiúscula."],
+ d:"Leia um número inteiro e mostre True se ele for maior que 10, ou False caso contrário.\nEx.: 15 → True",
+ h:['n = int(input())','Basta mostrar o resultado da comparação: print(n > 10)'],
+ req:[[">","Use o operador > para comparar."]],
+ start:C`n = int(input())
+
+# Mostre o resultado da comparação "n é maior que 10?"
+print(...)
+`,
+ sol:C`n = int(input())
+print(n > 10)
+`,
+ solExp:["Lê o número.","`n > 10` vale True ou False, e o `print` mostra esse resultado."],
+ io:[[['15'],'True'],[['10'],'False'],[['3'],'False']]},
+
+{id:'maioridade',mod:3,t:'Decidindo: if e else',
+ learn:"Com o `if` (\"se\"), o programa executa um bloco **só quando** a condição é verdadeira. O `else` (\"senão\") cobre o caso contrário.\n\nDuas regras de escrita são obrigatórias:\n1. As linhas do `if` e do `else` terminam com **dois-pontos** `:`.\n2. O código de dentro fica **recuado 4 espaços** (a tecla Tab faz isso). É esse recuo que diz ao Python o que pertence ao `if` e o que pertence ao `else`.",
+ ex:C`temperatura = int(input("Temperatura: "))
+if temperatura > 30:
+    print("Está calor!")
+    print("Beba água.")
+else:
+    print("Clima agradável.")
+print("Fim da previsão")`,
+ exp:["Lê a temperatura como número.","Pergunta: é maior que 30?","Se sim, mostra estas duas linhas. As duas estão recuadas, então as duas pertencem ao `if`.","(continuação do bloco do `if`)","Senão...","...mostra esta linha. Ela só roda quando a condição é falsa.","Sem recuo: está fora do if/else, então sempre roda."],
+ warn:["Esquecer os dois-pontos no fim do `if` ou do `else`.","Esquecer o recuo das linhas de dentro (IndentationError).","Colocar uma condição no `else`. Ele não tem condição: é simplesmente \"todo o resto\"."],
+ d:"Leia uma idade e mostre maior de idade se ela for 18 ou mais; senão, mostre menor de idade.",
+ h:['A condição é idade >= 18','if idade >= 18: print("maior de idade") e no else: print("menor de idade")'],
+ req:[["\\bif\\b","Use um if neste exercício."]],
+ start:C`idade = int(input())
+
+# Complete a condição e as mensagens
+if ...:
+    print(...)
+else:
+    print(...)
+`,
+ sol:C`idade = int(input())
+if idade >= 18:
+    print("maior de idade")
+else:
+    print("menor de idade")
+`,
+ solExp:["Lê a idade.","Testa se é 18 ou mais (o `>=` inclui o próprio 18).","Se sim, mostra maior de idade.","Senão...","...mostra menor de idade."],
+ io:[[['18'],'maior de idade'],[['17'],'menor de idade'],[['40'],'maior de idade']]},
+
+{id:'par_impar',mod:3,t:'Resto da divisão: o operador %',
+ learn:"O operador `%` dá o **resto da divisão**. Por exemplo, `7 % 2` vale `1`, porque 7 dividido por 2 dá 3 e sobra 1.\n\nIsso é muito útil: se o resto da divisão por 2 é zero, o número é par. A mesma ideia serve para saber se um número é múltiplo de outro: `n % 5 == 0` testa se n é múltiplo de 5.",
+ ex:C`print(7 % 2)
+print(10 % 2)
+print(17 % 5)
+n = 15
+if n % 5 == 0:
+    print("múltiplo de 5")
+else:
+    print("não é múltiplo de 5")`,
+ exp:["Mostra 1 (7 ÷ 2 = 3, sobra 1).","Mostra 0 (10 ÷ 2 = 5, não sobra nada).","Mostra 2 (17 ÷ 5 = 3, sobra 2).","n guarda 15.","15 % 5 é 0, então a condição é verdadeira...","...e mostra múltiplo de 5.","Senão (resto diferente de 0)...","...mostraria não é múltiplo de 5."],
+ warn:["Confundir `%` com porcentagem. Em Python, `%` é o resto da divisão.","Escrever `n % 2 = 0` com um sinal só. Para comparar, use `==`."],
+ d:"Leia um inteiro e mostre par ou ímpar (em minúsculas, com acento).",
+ h:['Um número é par quando n % 2 == 0.','if n % 2 == 0: print("par") e no else: print("ímpar")'],
+ req:[["%","Use o operador % para descobrir o resto."]],
+ start:C`n = int(input())
+
+# Se o resto da divisão de n por 2 for 0, é par
+if ...:
+    print(...)
+else:
+    print(...)
+`,
+ sol:C`n = int(input())
+if n % 2 == 0:
+    print("par")
+else:
+    print("ímpar")
+`,
+ solExp:["Lê o número.","Se o resto da divisão por 2 é zero, o número é par.","Mostra par.","Senão...","...mostra ímpar."],
+ io:[[['4'],'par'],[['7'],'ímpar'],[['0'],'par']]},
+
+{id:'nota',mod:3,t:'Mais de duas opções: elif',
+ learn:"Quando há mais de dois caminhos, use o `elif` (\"senão, se\"). O Python testa as condições **de cima para baixo** e executa **só o primeiro** bloco cuja condição for verdadeira. O `else` no final pega tudo que sobrou.\n\nPor isso a ordem importa: coloque primeiro as condições mais exigentes.",
+ ex:C`velocidade = int(input("Velocidade: "))
+if velocidade > 100:
+    print("multa grave")
+elif velocidade > 80:
+    print("multa leve")
+else:
+    print("sem multa")`,
+ exp:["Lê a velocidade.","Com 120, esta condição já é verdadeira...","...mostra multa grave, e o resto é pulado.","Com 90, a primeira é falsa e esta é verdadeira...","...então mostra multa leve.","Com 60, nenhuma condição é verdadeira...","...e cai no else: sem multa."],
+ warn:["Usar dois `if` separados em vez de `elif`: aí os dois blocos podem rodar.","Testar `nota >= 5` antes de `nota >= 7`: uma nota 9 cairia em recuperação."],
+ d:"Leia uma nota (pode ter casas decimais) e mostre:\naprovado se a nota for 7 ou mais\nrecuperação se for 5 ou mais\nreprovado nos outros casos",
+ h:['Leia com float(input()), porque a nota pode ser decimal.','Primeiro if nota >= 7, depois elif nota >= 5, e por último else.'],
+ req:[["\\belif\\b","Use o elif neste exercício."]],
+ start:C`nota = float(input())
+
+if nota >= ...:
+    print("aprovado")
+elif nota >= ...:
+    print("recuperação")
+else:
+    print("reprovado")
+`,
+ sol:C`nota = float(input())
+if nota >= 7:
+    print("aprovado")
+elif nota >= 5:
+    print("recuperação")
+else:
+    print("reprovado")
+`,
+ solExp:["Lê a nota como decimal.","Testa a condição mais exigente primeiro.","Aprovado.","Só chega aqui se a nota for menor que 7. Então basta testar se é 5 ou mais.","Recuperação.","Todo o resto (menor que 5)...","...reprovado."],
+ io:[[['8'],'aprovado'],[['7'],'aprovado'],[['5.5'],'recuperação'],[['4.9'],'reprovado']]},
+
+{id:'maior',mod:3,t:'Combinando condições: and e or',
+ learn:"Às vezes uma decisão depende de **duas condições ao mesmo tempo**:\n`and` (e): verdadeiro só se as duas forem verdadeiras.\n`or` (ou): verdadeiro se pelo menos uma for verdadeira.\n`not` inverte o resultado: `not True` é `False`.",
+ ex:C`idade = 20
+tem_ingresso = True
+if idade >= 18 and tem_ingresso:
+    print("pode entrar")
+dia = "sábado"
+if dia == "sábado" or dia == "domingo":
+    print("fim de semana")`,
+ exp:["idade guarda 20.","Uma variável pode guardar True ou False diretamente.","As duas condições são verdadeiras, então o `and` dá True...","...e mostra pode entrar.","dia guarda \"sábado\".","Basta uma das duas ser verdadeira para o `or` dar True...","...e mostra fim de semana."],
+ warn:["Escrever `dia == \"sábado\" or \"domingo\"`. Cada lado do `or` precisa ser uma comparação completa.","Usar `&&` ou `||` (de outras linguagens). Em Python são as palavras `and` e `or`."],
+ d:"Leia três inteiros (um por linha) e mostre o maior deles.\nEx.: 1, 5 e 3 → 5",
+ h:['1ª condição: a >= b and a >= c','2ª condição: b >= a and b >= c. Se nenhuma for verdadeira, o maior é o c (else).','Curiosidade: print(max(a, b, c)) também resolve. Mas tente com if primeiro!'],
+ start:C`a = int(input())
+b = int(input())
+c = int(input())
+
+# Se a é maior ou igual aos outros dois, o maior é a...
+if a >= ... and a >= ...:
+    print(a)
+elif b >= ... and b >= ...:
+    print(b)
+else:
+    print(c)
+`,
+ sol:C`a = int(input())
+b = int(input())
+c = int(input())
+if a >= b and a >= c:
+    print(a)
+elif b >= a and b >= c:
+    print(b)
+else:
+    print(c)
+`,
+ solExp:["Lê os três números.","(continua a leitura)","(continua a leitura)","Se a vence os dois, ele é o maior.","Mostra a.","Senão, testa o b do mesmo jeito.","Mostra b.","Se nem a nem b são os maiores, sobra o c.","Mostra c."],
+ io:[[['1','5','3'],'5'],[['9','2','4'],'9'],[['-3','-1','-2'],'-1'],[['4','4','2'],'4']]},
+
+// ===== 5. Repetições =====
+{id:'repetir',mod:4,t:'Repetindo: for e range',
+ learn:"Para repetir um código várias vezes, use o `for`. Com `range(5)`, o bloco de dentro roda **5 vezes**.\n\nComo no `if`, a linha do `for` termina com `:` e o bloco que se repete fica recuado.\n\nA variável do `for` (normalmente chamada `i`) recebe um número diferente a cada volta, **começando do 0**: com `range(3)` ela vale 0, depois 1, depois 2.",
+ ex:C`for i in range(3):
+    print("Volta número", i)
+print("Acabou")`,
+ exp:["Repete 3 vezes. A cada volta, i recebe 0, depois 1, depois 2.","Esta linha está recuada, então se repete. Mostra Volta número 0, Volta número 1 e Volta número 2.","Sem recuo: roda uma vez só, depois que o for termina."],
+ warn:["Esquecer os dois-pontos no fim da linha do `for`.","Esquecer o recuo: a linha não se repete (ou dá IndentationError).","Achar que `range(3)` vai de 1 a 3. Ele vai de 0 a 2."],
+ d:"Leia um número inteiro n e mostre a palavra Python n vezes, uma por linha.",
+ h:['n = int(input())','for i in range(n): e, dentro (recuado), print("Python")'],
+ req:[["\\bfor\\b","Use um for para repetir."]],
+ start:C`n = int(input())
+
+# Repita n vezes
+for i in range(...):
+    print(...)
+`,
+ sol:C`n = int(input())
+for i in range(n):
+    print("Python")
+`,
+ solExp:["Lê quantas vezes repetir.","`range(n)` faz o bloco rodar n vezes.","Mostra Python a cada volta."],
+ io:[[['3'],'Python\nPython\nPython'],[['1'],'Python'],[['0'],'']]},
+
+{id:'contagem',mod:4,t:'Escolhendo o começo e o fim do range',
+ learn:"O `range` aceita um começo e um fim: `range(1, 4)` gera 1, 2, 3. O número final **não entra**, por isso, para ir até n, use `range(1, n + 1)`.\n\nAceita também um terceiro valor, o **passo**: `range(0, 10, 2)` gera 0, 2, 4, 6, 8.",
+ ex:C`for i in range(1, 4):
+    print(i)
+for par in range(0, 10, 2):
+    print("par:", par)`,
+ exp:["i vale 1, 2 e 3 (o 4 não entra).","Mostra cada valor.","Começa em 0 e pula de 2 em 2, parando antes do 10.","Mostra par: 0, par: 2 ... par: 8."],
+ warn:["Usar `range(1, n)` e esquecer que o n não entra.","Mostrar um texto fixo em vez da variável do for."],
+ d:"Leia um inteiro n e mostre os números de 1 até n, um por linha.\nEx.: n = 3 → 1, 2 e 3, cada um em uma linha",
+ h:['Como o fim não entra, use n + 1.','for i in range(1, n + 1): e, dentro, print(i)'],
+ start:C`n = int(input())
+
+# Repita para i de 1 até n
+for i in range(...):
+    print(...)
+`,
+ sol:C`n = int(input())
+for i in range(1, n + 1):
+    print(i)
+`,
+ solExp:["Lê o n.","Gera de 1 até n (o n + 1 não entra).","Mostra o valor atual de i."],
+ io:[[['3'],'1\n2\n3'],[['1'],'1'],[['5'],'1\n2\n3\n4\n5']]},
+
+{id:'tabuada',mod:4,t:'Combinando for com f-string',
+ learn:"Dentro do `for` você pode usar a variável do laço em contas e em f-strings. Assim, gera várias linhas parecidas com pouquíssimo código.\n\nLembre que dentro das chaves de uma f-string cabe uma conta: `f\"{a} x {b} = {a * b}\"`.",
+ ex:C`a = 4
+for b in range(1, 4):
+    print(f"{a} x {b} = {a * b}")`,
+ exp:["a fica fixo em 4.","b vale 1, 2 e 3.","Mostra 4 x 1 = 4, 4 x 2 = 8 e 4 x 3 = 12."],
+ warn:["Usar `range(1, 10)` e esquecer a linha do 10.","Escrever o x da tabuada fora das aspas. Ele é texto, e não multiplicação."],
+ d:"Leia um inteiro n e mostre a tabuada dele de 1 a 10, uma linha por resultado, neste formato:\n3 x 1 = 3",
+ h:['range(1, 11) vai de 1 até 10.','Cada linha é f"{n} x {i} = {n * i}"'],
+ start:C`n = int(input())
+
+# Repita i de 1 até 10 mostrando uma linha da tabuada
+for i in range(...):
+    print(...)
+`,
+ sol:C`n = int(input())
+for i in range(1, 11):
+    print(f"{n} x {i} = {n * i}")
+`,
+ solExp:["Lê o número da tabuada.","i vai de 1 até 10.","A f-string monta cada linha e calcula n * i."],
+ io:[[['3'],tabu(3)],[['7'],tabu(7)]]},
+
+{id:'soma_ate',mod:4,t:'Acumulando valores',
+ learn:"Um padrão muito comum é o **acumulador**: uma variável que é criada **antes** do laço e atualizada **a cada volta**. Depois do laço, ela guarda o resultado final.\n\nPara somar, o acumulador começa em 0, porque somar 0 não muda nada.",
+ ex:C`total = 0
+for i in range(1, 4):
+    total += i
+    print(f"Somei {i}, o total agora é {total}")
+print("Resultado:", total)`,
+ exp:["O acumulador começa em 0, antes do laço.","i vale 1, 2 e 3.","A cada volta, soma i ao total.","Mostra o passo a passo: 1, depois 3, depois 6.","Depois do laço (sem recuo), mostra o resultado final: 6."],
+ warn:["Criar `total = 0` dentro do `for`: ele volta a zero a cada volta.","Deixar o `print` final recuado: aí ele mostra o total parcial em todas as voltas."],
+ d:"Leia um inteiro n e mostre a soma de todos os números de 1 até n.\nEx.: n = 4 → 10 (1 + 2 + 3 + 4)",
+ h:['Crie total = 0 antes do for.','Dentro do for: total += i','Depois do for, sem recuo: print(total)'],
+ req:[["\\b(for|while)\\b","Use um laço para somar (sem usar uma fórmula pronta)."]],
+ start:C`n = int(input())
+
+total = 0   # acumulador: começa em 0
+for i in range(...):
+    total = ...
+
+print(total)
+`,
+ sol:C`n = int(input())
+total = 0
+for i in range(1, n + 1):
+    total += i
+print(total)
+`,
+ solExp:["Lê o n.","O acumulador começa em 0.","Percorre de 1 até n.","Soma cada número ao total.","Depois do laço, mostra o resultado."],
+ io:[[['4'],'10'],[['1'],'1'],[['100'],'5050']]},
+
+{id:'regressiva',mod:4,t:'Repetindo com condição: while',
+ learn:"O `while` (\"enquanto\") repete o bloco **enquanto** a condição for verdadeira. Ele é útil quando você não sabe, de antemão, quantas voltas serão.\n\nCuidado: alguma coisa dentro do laço precisa mudar a condição. Senão ele nunca termina, e isso se chama **laço infinito**. Se acontecer, use o botão Parar.",
+ ex:C`senha = ""
+while senha != "python":
+    senha = input("Senha: ")
+print("Acesso liberado!")`,
+ exp:["senha começa vazia.","Enquanto a senha for diferente de \"python\"...","...pede a senha de novo. Como a senha muda a cada volta, o laço pode terminar.","Só chega aqui quando a pessoa acerta a senha."],
+ warn:["Esquecer de mudar a variável dentro do laço: ele vira infinito.","Usar `while` com uma condição que já começa falsa: o bloco não roda nenhuma vez."],
+ d:"Leia um inteiro n e faça uma contagem regressiva com while: mostre n, n - 1, ... até 1, um número por linha. No final, mostre Fogo!",
+ h:['A condição é while n > 0:','Dentro do laço: print(n) e depois n -= 1','O print("Fogo!") fica depois do laço, sem recuo.'],
+ req:[["\\bwhile\\b","Use o while neste exercício."]],
+ start:C`n = int(input())
+
+# Repita enquanto n for maior que 0
+while n > ...:
+    print(n)
+    # diminua n em 1 (senão o laço nunca termina!)
+    n = n - ...
+
+print("Fogo!")
+`,
+ sol:C`n = int(input())
+while n > 0:
+    print(n)
+    n -= 1
+print("Fogo!")
+`,
+ solExp:["Lê o número inicial.","Repete enquanto n for positivo.","Mostra o valor atual.","Diminui 1. É isso que faz o laço terminar um dia.","Fora do laço: mostra Fogo! uma vez só."],
+ io:[[['3'],'3\n2\n1\nFogo!'],[['1'],'1\nFogo!'],[['5'],'5\n4\n3\n2\n1\nFogo!']]},
+
+// ===== 6. Textos =====
+{id:'texto_basico',mod:5,t:'Ferramentas de texto: métodos e len',
+ learn:"Strings vêm com várias ferramentas prontas, chamadas **métodos**. Você usa um método escrevendo um ponto depois da variável:\n`nome.upper()` → tudo em maiúsculas\n`nome.lower()` → tudo em minúsculas\n`nome.strip()` → tira os espaços do começo e do fim\n\nJá o `len()` é uma função que conta quantos caracteres a string tem (os espaços também contam).",
+ ex:C`nome = "  Maria Clara  "
+limpo = nome.strip()
+print(limpo.upper())
+print(len(limpo))`,
+ exp:["O texto tem espaços sobrando nas pontas.","`strip()` devolve o texto sem esses espaços: \"Maria Clara\".","Mostra MARIA CLARA.","Mostra 11 (o espaço do meio também conta)."],
+ warn:["Esquecer os parênteses: `nome.upper` sem `()` não executa o método.","Achar que o método muda a variável. `nome.upper()` devolve um texto novo; a variável nome continua igual."],
+ d:"Leia uma palavra e mostre:\n1ª linha: a palavra toda em maiúsculas\n2ª linha: quantas letras ela tem\nEx.: python → PYTHON e 6",
+ h:['palavra = input()','print(palavra.upper()) e depois print(len(palavra))'],
+ req:[["\\.upper\\(","Use o método upper()."],["len\\(","Use len() para contar as letras."]],
+ start:C`palavra = input()
+
+# 1ª linha: a palavra em maiúsculas
+print(...)
+# 2ª linha: o tamanho da palavra
+print(...)
+`,
+ sol:C`palavra = input()
+print(palavra.upper())
+print(len(palavra))
+`,
+ solExp:["Lê a palavra.","`upper()` devolve a palavra em maiúsculas.","`len()` conta os caracteres."],
+ io:[[['python'],'PYTHON\n6'],[['Ana'],'ANA\n3']]},
+
+{id:'vogais',mod:5,t:'Percorrendo um texto letra por letra',
+ learn:"O `for` também percorre um texto **letra por letra**: a variável do laço recebe um caractere a cada volta.\n\nO operador `in` testa se uma coisa está dentro de outra: `\"a\" in \"casa\"` é `True`.\n\nJuntando os dois com um acumulador, dá para contar letras.",
+ ex:C`palavra = "Banana"
+cont = 0
+for letra in palavra:
+    if letra == "a":
+        cont += 1
+print(cont)`,
+ exp:["O texto a percorrer.","O acumulador (contador) começa em 0.","letra recebe B, depois a, n, a, n, a.","Quando a letra é \"a\"...","...soma 1 no contador. Repare: dois níveis de recuo, porque está dentro do if, que está dentro do for.","Mostra 3."],
+ warn:["Esquecer que maiúsculas e minúsculas são diferentes: \"A\" == \"a\" é False. Use `.lower()` para comparar sem se preocupar com isso.","Colocar `cont = 0` dentro do for."],
+ d:"Leia uma frase e mostre quantas vogais (a, e, i, o, u) ela tem, contando maiúsculas e minúsculas. Vogais com acento não precisam ser contadas.\nEx.: Banana → 3",
+ h:['Use um contador que começa em 0 e um for letra in frase:','A condição é letra.lower() in "aeiou"','Dentro do if: cont += 1. Depois do for: print(cont)'],
+ req:[["\\bfor\\b","Percorra a frase com um for."]],
+ start:C`frase = input()
+
+cont = 0
+for letra in frase:
+    # se a letra (em minúscula) estiver em "aeiou", some 1 em cont
+    if ...:
+        cont = cont + ...
+
+print(cont)
+`,
+ sol:C`frase = input()
+cont = 0
+for letra in frase:
+    if letra.lower() in "aeiou":
+        cont += 1
+print(cont)
+`,
+ solExp:["Lê a frase.","Contador começa em 0.","Passa por cada caractere da frase.","`lower()` faz A virar a, e `in` testa se ela é uma das vogais.","Achou uma vogal: soma 1.","Mostra o total no fim."],
+ io:[[['Banana'],'3'],[['xyz'],'0'],[['AEIOU'],'5'],[['Olá Mundo'],'3']]},
+
+// ===== 7. Listas =====
+{id:'lista_basico',mod:6,t:'Guardando vários valores: listas',
+ learn:"Uma **lista** guarda vários valores numa única variável, entre colchetes e separados por vírgula:\n`cores = [\"azul\", \"verde\", \"rosa\"]`\n\nCada item tem uma **posição** (o índice), que começa em **0**: `cores[0]` é \"azul\" e `cores[1]` é \"verde\". Índices negativos contam do fim: `cores[-1]` é o último.\n\n`len(cores)` diz quantos itens a lista tem.",
+ ex:C`cores = ["azul", "verde", "rosa"]
+print(cores[0])
+print(cores[-1])
+print(len(cores))
+print(cores)`,
+ exp:["Cria a lista com 3 itens.","Posição 0: azul.","Último item: rosa.","Mostra 3.","Mostra a lista inteira, com colchetes e aspas."],
+ warn:["Achar que o primeiro item é o `[1]`. O primeiro é sempre o `[0]`.","Pedir uma posição que não existe, como `cores[3]` numa lista de 3 itens (IndexError)."],
+ d:"A lista frutas já está pronta. Mostre, cada um em uma linha:\n1) a primeira fruta\n2) a última fruta\n3) quantas frutas a lista tem",
+ h:['A primeira é frutas[0].','A última é frutas[-1].','A quantidade é len(frutas).'],
+ req:[["\\[\\s*0\\s*\\]","Use o índice [0] para pegar a primeira fruta."],["len\\(","Use len() para contar as frutas."]],
+ start:C`frutas = ["maçã", "banana", "uva", "manga"]
+
+print(...)  # a primeira fruta
+print(...)  # a última fruta
+print(...)  # quantas frutas existem
+`,
+ sol:C`frutas = ["maçã", "banana", "uva", "manga"]
+print(frutas[0])
+print(frutas[-1])
+print(len(frutas))
+`,
+ solExp:["A lista com 4 frutas.","Índice 0: a primeira.","Índice -1: a última, não importa o tamanho da lista.","`len` conta os itens: 4."],
+ io:[[[],'maçã\nmanga\n4']]},
+
+{id:'lista_append',mod:6,t:'Lista que cresce: append',
+ learn:"Listas podem crescer. O método `append()` adiciona um item **no final** da lista:\n`compras = []` cria uma lista vazia\n`compras.append(\"pão\")` coloca \"pão\" nela\n\nIsso combina muito bem com o `for`: a cada volta, você lê um valor e guarda na lista.",
+ ex:C`compras = []
+compras.append("pão")
+compras.append("leite")
+print(compras)
+print(len(compras))`,
+ exp:["Começa com uma lista vazia.","Agora a lista é ['pão'].","Agora é ['pão', 'leite'].","Mostra a lista.","Mostra 2."],
+ warn:["Criar a lista vazia dentro do `for`: ela é apagada a cada volta.","Escrever `compras = compras.append(x)`. O append já muda a lista; não precisa do `=`."],
+ d:"Leia 3 nomes (um por linha), guarde cada um numa lista usando append e, no final, mostre a lista com print.\nEx.: Ana, Bia e Caio → ['Ana', 'Bia', 'Caio']",
+ h:['Antes do laço: nomes = []','for i in range(3): e dentro: nomes.append(input())','Depois do laço: print(nomes)'],
+ req:[["\\.append\\(","Use o método append() para adicionar os nomes."]],
+ start:C`nomes = []   # lista vazia
+
+# Repita 3 vezes: leia um nome e coloque na lista
+for i in range(3):
+    ...
+
+print(nomes)
+`,
+ sol:C`nomes = []
+for i in range(3):
+    nomes.append(input())
+print(nomes)
+`,
+ solExp:["Cria a lista vazia antes do laço.","Repete 3 vezes.","Lê um nome e já coloca no fim da lista.","Mostra a lista completa."],
+ io:[[['Ana','Bia','Caio'],"['Ana', 'Bia', 'Caio']"],[['x','y','z'],"['x', 'y', 'z']"]]},
+
+{id:'lista_soma',mod:6,t:'Percorrendo listas: sum e max',
+ learn:"Com o `for` você percorre os itens de uma lista, um por um, do mesmo jeito que fez com as letras de um texto.\n\nO Python também tem funções prontas para listas de números: `sum(lista)` soma tudo, `max(lista)` dá o maior valor e `min(lista)` o menor.",
+ ex:C`gastos = [12.5, 30, 7.25]
+total = 0
+for g in gastos:
+    total += g
+print(total)
+print(sum(gastos), max(gastos), min(gastos))`,
+ exp:["Uma lista de números.","Acumulador.","g recebe cada item da lista.","Soma cada gasto.","Mostra 49.75.","As funções prontas fazem o mesmo em uma linha: 49.75 30 7.25."],
+ warn:["Esquecer o `int()` ao ler os números: a lista fica com textos e o `sum` dá erro.","Usar `max` numa lista vazia (dá erro)."],
+ d:"Leia 4 números inteiros (um por linha), guarde todos numa lista e mostre:\nSoma: X\nMaior: Y",
+ h:['Monte a lista como no exercício anterior, mas com int(input()).','print(f"Soma: {sum(numeros)}")','print(f"Maior: {max(numeros)}")'],
+ start:C`numeros = []
+for i in range(4):
+    # leia um número inteiro e coloque na lista
+    ...
+
+print(...)  # Soma: X
+print(...)  # Maior: Y
+`,
+ sol:C`numeros = []
+for i in range(4):
+    numeros.append(int(input()))
+print(f"Soma: {sum(numeros)}")
+print(f"Maior: {max(numeros)}")
+`,
+ solExp:["Lista vazia.","Repete 4 vezes.","Lê, converte para número e guarda.","`sum` soma todos os itens.","`max` encontra o maior."],
+ io:[[['3','9','1','5'],'Soma: 18\nMaior: 9'],[['-2','-8','-1','-5'],'Soma: -16\nMaior: -1']]},
+
+// ===== 8. Funções =====
+{id:'funcao',mod:7,t:'Criando suas funções: def',
+ learn:"Você já usou várias funções prontas: `print()`, `input()`, `len()`. Agora vai criar as suas. Uma **função** é um bloco de código com nome, que você executa sempre que quiser.\n\n`def` cria a função. Os **parâmetros**, entre parênteses, são as informações que ela recebe.\n\nImportante: criar a função não executa nada. Ela só roda quando você a **chama** pelo nome.",
+ ex:C`def apresentar(nome, idade):
+    print(f"Eu sou {nome}")
+    print(f"Tenho {idade} anos")
+
+apresentar("Leo", 30)
+apresentar("Rita", 25)`,
+ exp:["Cria a função apresentar, que recebe dois parâmetros.","O corpo da função fica recuado.","(continua o corpo)","Linha em branco: só para organizar.","Chama a função: nome recebe \"Leo\" e idade recebe 30.","Chama de novo, com outros valores. A mesma função, reaproveitada."],
+ warn:["Criar a função e esquecer de chamar: nada aparece na tela.","Chamar a função antes do `def`: o Python ainda não a conhece."],
+ d:"Crie a função boas_vindas(nome), que mostra Bem-vindo(a), NOME! e depois chame a função com um nome lido pelo input.\nEx.: Ana → Bem-vindo(a), Ana!",
+ h:['O corpo da função é print(f"Bem-vindo(a), {nome}!")','Depois do def, sem recuo: nome = input() e boas_vindas(nome)'],
+ req:[["def\\s+boas_vindas\\s*\\(","Crie a função com def boas_vindas(nome):"],["^boas_vindas\\(","Chame a função boas_vindas (sem recuo, depois do def).","m"]],
+ start:C`# PASSO 1: crie a função (o corpo fica recuado)
+def boas_vindas(nome):
+    print(...)
+
+# PASSO 2: leia um nome e chame a função com ele
+nome = input()
+...
+`,
+ sol:C`def boas_vindas(nome):
+    print(f"Bem-vindo(a), {nome}!")
+
+nome = input()
+boas_vindas(nome)
+`,
+ solExp:["Define a função com o parâmetro nome.","O corpo mostra a mensagem usando o parâmetro.","","Lê o nome.","Chama a função; é só aqui que a mensagem aparece."],
+ io:[[['Ana'],'Bem-vindo(a), Ana!'],[['Rafa'],'Bem-vindo(a), Rafa!']]},
+
+{id:'dobro',mod:7,t:'Devolvendo um resultado: return',
+ learn:"Existe uma diferença importante entre **mostrar** e **devolver** um valor:\n`print` só mostra na tela; o valor não pode ser usado depois.\n`return` devolve o valor para quem chamou a função, que pode guardar numa variável, fazer contas com ele ou mostrar.\n\nQuando o Python chega no `return`, a função termina na hora.\n\nNos exercícios a partir daqui, o verificador chama a sua função com vários valores e confere o que ela devolve.",
+ ex:C`def area_quadrado(lado):
+    return lado * lado
+
+a = area_quadrado(3)
+print(a)
+print(area_quadrado(4) + area_quadrado(2))`,
+ exp:["Define a função.","Devolve lado × lado.","","Guarda o valor devolvido (9) em a.","Mostra 9.","Como a função devolve números, dá para fazer contas: 16 + 4 = 20."],
+ warn:["Usar `print` no lugar de `return`: a função mostra o valor, mas devolve None.","Escrever código depois do `return` dentro da função: ele nunca roda."],
+ d:"Escreva a função dobro(x) que devolve o dobro de x.\nEx.: dobro(4) → 8",
+ h:['O dobro de x é x * 2.','Escreva: return x * 2'],
+ start:C`# Troque o ... pelo cálculo (e mantenha o return)
+def dobro(x):
+    return ...
+
+# Teste aqui, se quiser:
+print(dobro(4))
+`,
+ sol:C`def dobro(x):
+    return x * 2
+`,
+ solExp:["Define a função com o parâmetro x.","Devolve x vezes 2."],
+ fn:[['dobro(4)','8'],['dobro(0)','0'],['dobro(-3)','-6']]},
+
+{id:'fatorial',mod:7,t:'Funções com laço: acumulador',
+ learn:"Dentro de uma função você pode usar tudo o que já aprendeu: variáveis, `if`, `for`. Um acumulador dentro da função, por exemplo, permite calcular um resultado e devolver com `return` no final.\n\nO **fatorial** de n (escrito n!) é 1 × 2 × 3 × ... × n. Por definição, 0! = 1.\n\nComo aqui a conta é **multiplicação**, o acumulador começa em **1**: começar em 0 deixaria tudo zero.",
+ ex:C`def soma_ate(n):
+    total = 0
+    for i in range(1, n + 1):
+        total = total + i
+    return total
+
+print(soma_ate(4))`,
+ exp:["Define a função.","Acumulador de soma: começa em 0.","Percorre de 1 até n.","Soma cada número.","O return fica fora do for, mas dentro da função.","","Mostra 10."],
+ warn:["Colocar o `return` dentro do `for`: a função devolve na primeira volta.","Começar o acumulador em 0 numa multiplicação."],
+ d:"Escreva a função fatorial(n) que devolve n! (e 0! = 1).\nEx.: fatorial(5) → 120",
+ h:['range(1, n + 1) percorre de 1 até n.','A cada volta: resultado = resultado * i','Para n = 0 o laço não roda e o resultado continua 1, que é o correto!'],
+ start:C`def fatorial(n):
+    resultado = 1   # acumulador (1, porque é multiplicação)
+    # Repita i de 1 até n multiplicando o resultado
+    for i in range(...):
+        resultado = ...
+    return resultado
+
+print(fatorial(5))
+`,
+ sol:C`def fatorial(n):
+    resultado = 1
+    for i in range(1, n + 1):
+        resultado = resultado * i
+    return resultado
+`,
+ solExp:["Define a função.","Acumulador começa em 1.","Percorre de 1 até n.","Multiplica o acumulador pelo número atual.","Devolve o resultado depois do laço."],
+ fn:[['fatorial(5)','120'],['fatorial(0)','1'],['fatorial(1)','1'],['fatorial(10)','3628800']]},
+
+{id:'primo',mod:7,t:'Saindo cedo: return antecipado',
+ learn:"Uma função pode ter **mais de um** `return`. Assim que ela chega em um deles, termina. Isso é útil para buscas: ao encontrar o que procura, não precisa continuar.\n\nLembre: se `n % d == 0`, então d divide n sem sobrar nada.\n\nUm número é **primo** quando só é divisível por 1 e por ele mesmo. O 1 não é primo.",
+ ex:C`def tem_letra_a(texto):
+    for letra in texto:
+        if letra == "a":
+            return True
+    return False
+
+print(tem_letra_a("casa"), tem_letra_a("Rio"))`,
+ exp:["Define a função.","Olha letra por letra.","Achou um \"a\"?","Devolve True na hora: não precisa olhar o resto.","Só chega aqui se o laço terminar sem achar nenhum \"a\".","","Mostra True False."],
+ warn:["Colocar o `return False` dentro do `for` (no else do if): a função desiste na primeira letra.","Esquecer o caso especial do 0 e do 1."],
+ d:"Escreva a função eh_primo(n), que devolve True se n é primo e False se não é.",
+ h:['range(2, n) testa os divisores de 2 até n - 1.','A condição dentro do for é n % d == 0.'],
+ start:C`def eh_primo(n):
+    if n < 2:
+        return False      # 0 e 1 não são primos
+    # Teste os divisores d de 2 até n - 1
+    for d in range(...):
+        if ...:
+            return False  # achou um divisor: não é primo
+    return True           # nenhum divisor: é primo
+
+print(eh_primo(7))
+`,
+ sol:C`def eh_primo(n):
+    if n < 2:
+        return False
+    for d in range(2, n):
+        if n % d == 0:
+            return False
+    return True
+`,
+ solExp:["Define a função.","Números menores que 2 não são primos...","...então devolve False logo de cara.","Testa cada possível divisor.","Se d divide n sem sobrar nada...","...n não é primo: devolve False e para.","Se o laço terminou sem achar divisor, n é primo."],
+ fn:[['eh_primo(7)','True'],['eh_primo(1)','False'],['eh_primo(10)','False'],['eh_primo(2)','True'],['eh_primo(97)','True']]},
+
+// ===== 9. Dicionários =====
+{id:'dicionario',mod:8,t:'Buscando por nome: dicionários',
+ learn:"Um **dicionário** guarda pares de **chave: valor**, como uma agenda (nome → telefone). Você busca pela chave, e não pela posição:\n`idades = {\"Ana\": 30, \"Leo\": 25}`\n`idades[\"Ana\"]` → 30\n\nSe a chave não existir, `idades[\"Bia\"]` dá erro (KeyError). Para evitar isso, teste antes com `in`: `if \"Bia\" in idades:`",
+ ex:C`capitais = {"PE": "Recife", "BA": "Salvador", "SP": "São Paulo"}
+print(capitais["PE"])
+capitais["RJ"] = "Rio de Janeiro"
+sigla = input("Sigla: ")
+if sigla in capitais:
+    print(capitais[sigla])
+else:
+    print("Não conheço essa sigla")`,
+ exp:["Cria o dicionário: cada sigla aponta para uma capital.","Busca pela chave \"PE\": Recife.","Adiciona um par novo.","Lê uma sigla.","A chave existe no dicionário?","Se sim, mostra a capital.","Senão...","...avisa, em vez de dar erro."],
+ warn:["Usar o valor no lugar da chave: `capitais[\"Recife\"]` dá erro, porque a busca é pela chave.","Esquecer que maiúsculas importam nas chaves: \"pe\" é diferente de \"PE\"."],
+ d:"O dicionário precos já está pronto. Leia o nome de um produto e mostre o preço com 2 casas decimais, no formato R$ 4.50. Se o produto não existir, mostre Produto não encontrado",
+ h:['A condição é produto in precos.','O preço é precos[produto].','Mostre com print(f"R$ {precos[produto]:.2f}")'],
+ req:[["\\bin\\s+precos\\b","Teste se o produto existe com: produto in precos"]],
+ start:C`precos = {"pão": 0.75, "leite": 4.5, "café": 18.9, "arroz": 22}
+
+produto = input()
+
+# Se o produto estiver no dicionário, mostre o preço; senão, avise
+if ...:
+    print(...)
+else:
+    print(...)
+`,
+ sol:C`precos = {"pão": 0.75, "leite": 4.5, "café": 18.9, "arroz": 22}
+produto = input()
+if produto in precos:
+    print(f"R$ {precos[produto]:.2f}")
+else:
+    print("Produto não encontrado")
+`,
+ solExp:["O dicionário de preços.","Lê o nome do produto.","Testa se ele é uma das chaves.","Busca o preço e mostra com 2 casas.","Senão...","...avisa que não encontrou."],
+ io:[[['leite'],'R$ 4.50'],[['arroz'],'R$ 22.00'],[['chá'],'Produto não encontrado']]}
+];
+let curEx=null,testBuf=null,testWait=null,testErr=null,exView='list',solOpen={};
+const exPath=e=>'exercicios/'+(e.mod+1)+'_'+e.id+'.py',exDone=()=>store.get('ide_done',{});
+const exOf=p=>EX.find(e=>exPath(e)===p);
+function settle(k){if(testWait){const r=testWait;testWait=null;r(k)}}
+const exS=()=>store.get('ide_exs',{});
+// texto da aula: parágrafos, `código` e **negrito**
+const md=t=>t.split('\n\n').map(p=>'<p>'+esc(p).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>').join('');
+// código com a explicação de cada linha ao lado
+function codeExplained(code,exps){
+  const ls=code.replace(/\n+$/,'').split('\n');
+  if(exps.length!==ls.length)return '<pre class="code">'+esc(code.trim())+'</pre><ul class="exl">'+exps.map(x=>'<li>'+md(x).slice(3,-4)+'</li>').join('')+'</ul>';
+  return '<div class="cx">'+ls.map((l,i)=>l.trim()===''&&!exps[i]?'':'<div class="cxr"><pre>'+(esc(l)||' ')+'</pre><div>'+(exps[i]?md(exps[i]).slice(3,-4):'')+'</div></div>').join('')+'</div>'}
+function sampleOf(ex){
+  if(ex.io){const [inp,out]=ex.io[0];return '<div class="smp"><div><span>Entrada</span><pre>'+(inp.length?esc(inp.join('\n')):'(nenhuma)')+'</pre></div><div><span>Saída esperada</span><pre>'+(esc(out)||'(nada)')+'</pre></div></div>'}
+  const [c,r]=ex.fn[0];return '<div class="smp"><div><span>Chamada</span><pre>'+esc(c)+'</pre></div><div><span>Deve devolver</span><pre>'+esc(r)+'</pre></div></div>'}
+function exSync(){['vbtn','demo','xbv'].forEach(i=>{const b=$(i);if(b)b.disabled=!py})}
+function renderExBar(){
+  const ex=exOf(cur),bar=$('exbar');
+  if(!ex){bar.hidden=true;return}
+  const i=EX.indexOf(ex),ok=exDone()[ex.id];
+  bar.hidden=false;
+  bar.innerHTML='<span class="xt">'+(ok?'✓ ':'')+'Exercício '+(i+1)+' · '+esc(ex.t)+'</span>'
+    +'<button class="ghost" id="xba">Ver aula</button><button class="run" id="xbv">Verificar</button>';
+  $('xba').onclick=()=>{curEx=ex.id;exView='card';tab(2);openSide(true)};
+  $('xbv').onclick=()=>{curEx=ex.id;verify()};
+  exSync()}
+function renderEx(){
+  const dn=exDone(),st=exS(),done=EX.filter(e=>dn[e.id]).length;
+  const ex=EX.find(e=>e.id===curEx);
+  if(exView==='list'||!ex){
+    let h='<div class="xprog"><div><b>Seu progresso</b><span>'+done+' de '+EX.length+'</span></div><div class="bar"><i style="width:'+(100*done/EX.length)+'%"></i></div></div>'
+      +'<p><small>Cada exercício tem uma mini-aula, um exemplo explicado linha por linha, a sua missão e dicas. Siga a ordem: cada um usa o que você aprendeu nos anteriores.</small></p>';
+    EXMODS.forEach((m,mi)=>{const list=EX.filter(e=>e.mod===mi),md_=list.filter(e=>dn[e.id]).length;
+      h+='<div class="xmod"><span>'+(mi+1)+'. '+esc(m)+'</span><small>'+md_+'/'+list.length+'</small></div>';
+      for(const e of list)h+='<div class="f'+(e.id===curEx?' on':'')+'" data-id="'+e.id+'"><span>'+(dn[e.id]?'<b class="ok">✓</b>':'<b class="todo">○</b>')+' '+(EX.indexOf(e)+1)+'. '+esc(e.t)+'</span></div>'});
+    $('exlist').innerHTML=h;$('excard').innerHTML='';
+    $('exlist').querySelectorAll('[data-id]').forEach(d=>d.onclick=()=>openEx(d.dataset.id));
+    const on=$('exlist').querySelector('.f.on');if(on)on.scrollIntoView({block:'center'});
+    return}
+  $('exlist').innerHTML='';
+  const i=EX.indexOf(ex),s=st[ex.id]||{h:0,f:0},ok=dn[ex.id],prev=EX[i-1],next=EX[i+1];
+  $('excard').innerHTML='<div class="xnav"><button class="ghost" id="xl">← Todos</button><span>'+(i+1)+' de '+EX.length+'</span>'
+     +'<button class="ghost" id="xp"'+(prev?'':' disabled')+' aria-label="Anterior">‹</button><button class="ghost" id="xn"'+(next?'':' disabled')+' aria-label="Próximo">›</button></div>'
+   +'<div class="card"><small class="xm">Módulo '+(ex.mod+1)+' · '+esc(EXMODS[ex.mod])+'</small><b>'+esc(ex.t)+'</b>'
+   +(ok?'<div class="xok">✓ Você já concluiu este exercício</div>':'')
+   +'<h5 class="eh">📖 Aprenda</h5><div class="lrn">'+md(ex.learn)+'</div>'
+   +'<h5 class="eh">🧪 Exemplo, linha por linha</h5>'+codeExplained(ex.ex,ex.exp)
+   +'<button id="demo">▶ Rodar este exemplo</button>'
+   +(ex.warn&&ex.warn.length?'<h5 class="eh warn">⚠️ Erros comuns</h5><ul class="exl">'+ex.warn.map(w=>'<li>'+md(w).slice(3,-4)+'</li>').join('')+'</ul>':'')
+   +'<h5 class="eh">🎯 Sua missão</h5><div class="lrn">'+md(ex.d)+'</div>'+sampleOf(ex)
+   +'<p><small>O arquivo <b>'+esc(base(exPath(ex)))+'</b> já está aberto no editor com um modelo para completar.</small></p>'
+   +'<div>'+ex.h.slice(0,s.h).map((h,k)=>'<div class="hint"><b>Dica '+(k+1)+'.</b> '+esc(h)+'</div>').join('')+'</div>'
+   +'<div class="row"><button class="run" id="vbtn">Verificar</button>'
+   +'<button id="hbtn"'+(s.h>=ex.h.length?' disabled':'')+'>💡 Dica ('+s.h+'/'+ex.h.length+')</button>'
+   +'<button id="solbtn"'+(s.f>=2||s.h>=ex.h.length||ok?'':' hidden')+'>Ver solução</button>'
+   +'<button id="rbtn" class="ghost">Recomeçar</button></div>'
+   +(solOpen[ex.id]?'<h5 class="eh">✅ Uma solução possível</h5>'+codeExplained(ex.sol,ex.solExp||[])+'<p><small>Tente entender cada linha e depois escreva a sua versão sem olhar.</small></p>':'')
+   +(ok&&next?'<button class="run nx" id="nbtn">Próximo: '+esc(next.t)+' →</button>':'')
+   +(ok&&!next?'<div class="xok">🎉 Você concluiu todos os exercícios!</div>':'')
+   +'</div>';
+  $('xl').onclick=()=>{exView='list';renderEx()};
+  if(prev)$('xp').onclick=()=>openEx(prev.id);
+  if(next)$('xn').onclick=()=>openEx(next.id);
+  const nb=$('nbtn');if(nb)nb.onclick=()=>openEx(next.id);
+  $('hbtn').onclick=()=>{const t=exS(),x=t[ex.id]||{h:0,f:0};x.h=Math.min(x.h+1,ex.h.length);t[ex.id]=x;store.set('ide_exs',t);renderEx()};
+  $('solbtn').onclick=async()=>{if(solOpen[ex.id]){solOpen[ex.id]=false;return renderEx()}
+    if(ok||await askConfirm({title:'Ver a solução?',msg:'Ver a resposta antes de tentar atrapalha o aprendizado. Tem certeza?',ok:'Ver solução'})){solOpen[ex.id]=true;renderEx()}};
+  $('rbtn').onclick=async()=>{if(await askConfirm({title:'Recomeçar o exercício?',msg:'O arquivo volta ao modelo inicial e o seu código atual será perdido.',ok:'Recomeçar',danger:true})){setFileText(exPath(ex),ex.start);show(exPath(ex));persist()}};
+  $('vbtn').onclick=()=>{openSide(false);verify()};
+  $('demo').onclick=()=>{if(!py)return;openSide(false);say('▶ exemplo da aula: '+ex.t,'sys');shown=0;answers=[];seed=Date.now()%1000000;lastRun={mode:'sel',code:ex.ex,off:0,demo:true};clearErr();go()};
+  exSync()}
+function openEx(id){persist();curEx=id;exView='card';const e=EX.find(x=>x.id===id),p=exPath(e);
+  // migra arquivos da versão anterior (exercicios/<id>.py)
+  const old='exercicios/'+id+'.py';
+  if(!(p in ws.files)&&old in ws.files&&id!=='vogais'){ws.files[p]=ws.files[old];delete ws.files[old];delete docs[old];ws.tabs=ws.tabs.filter(x=>x!==old)}
+  if(!(p in ws.files))ws.files[p]=e.start;show(p);persist();renderEx();$('side').scrollTop=0}
+const TEST_MS=8000;
+async function runCase(code,inputs){
+  testBuf=[];testErr=null;shown=0;answers=[...inputs];seed=1;lastRun={mode:'file',code,off:0};
+  const w=new Promise(r=>{testWait=r});go();
+  const to=setTimeout(()=>{say('⏱ Seu programa passou de '+(TEST_MS/1000)+' segundos sem terminar. Provavelmente é um laço infinito (um while cuja condição nunca fica falsa).','err');stopRun()},TEST_MS);
+  const k=await w;clearTimeout(to);
+  return{kind:k,out:testBuf.join('\n'),err:testErr}}
+const noComments=c=>c.split('\n').map(l=>l.replace(/^\s*#.*$/,'')).join('\n');
+async function verify(){
+  const ex=EX.find(e=>e.id===curEx);if(!ex||!py)return;
+  if(cur!==exPath(ex))open_(exPath(ex));persist();clearErr();
+  const code=ws.files[exPath(ex)]||'',norm=t=>t.split('\n').map(l=>l.trimEnd()).join('\n').trim();
+  say('✔ Verificando: '+ex.t,'sys');let ok=0,tot=0,n=0,stopped=false;
+  try{
+    if(ex.io){tot=ex.io.length;
+      for(const [inp,exp] of ex.io){n++;const lb='Teste '+n+' (entrada: '+(inp.join(', ')||'nenhuma')+')';
+        const r=await runCase(code,inp);
+        if(r.kind==='stop'){stopped=true;break}
+        if(r.err){showErr(r.err);break}
+        if(r.kind==='need'){say('✗ '+lb+': seu programa pediu mais entradas do que o esperado. Este teste digita '+inp.length+' valor(es). Confira quantos input() você usou.','err');continue}
+        const o=norm(r.out),e=norm(exp);
+        if(o===e){ok++;say('✓ '+lb,'sys');continue}
+        let d='';
+        if(!o)d='Seu programa não mostrou nada. Falta o print()?';
+        else if(/Ellipsis/.test(o))d='Ainda há "..." no código: troque pelas suas respostas.';
+        else if(o.toLowerCase()===e.toLowerCase())d='Quase! Confira maiúsculas e minúsculas.';
+        else if(o.replace(/\s/g,'')===e.replace(/\s/g,''))d='Quase! Confira os espaços e as quebras de linha.';
+        else if(o.normalize('NFD').replace(/[\u0300-\u036f]/g,'')===e.normalize('NFD').replace(/[\u0300-\u036f]/g,''))d='Quase! Confira os acentos.';
+        else if(o.split('\n').length!==e.split('\n').length)d='A quantidade de linhas mostradas é diferente da esperada ('+o.split('\n').length+' em vez de '+e.split('\n').length+').';
+        say('✗ '+lb+'\n   esperado: '+JSON.stringify(exp)+'\n   obtido:   '+JSON.stringify(o)+(d?'\n   💡 '+d:''),'err')}}
+    if(ex.fn){tot=ex.fn.length;
+      const c2=code+'\n'+ex.fn.map(([e],i)=>'try:\n    print("@@'+i+'@@"+repr('+e+'))\nexcept Exception as _e:\n    print("@@'+i+'@@ERRO "+type(_e).__name__+": "+str(_e))').join('\n');
+      const r=await runCase(c2,[]);
+      if(r.kind==='stop')stopped=true;
+      else if(r.kind==='need')say('✗ Nestes exercícios a função recebe os valores pelos parâmetros. Tire o input() do código.','err');
+      else if(r.err)showErr(r.err);
+      else{const got={};r.out.split('\n').forEach(l=>{const m=l.match(/^@@(\d+)@@(.*)$/);if(m)got[m[1]]=m[2]});
+        ex.fn.forEach(([e,exp],i)=>{const g=got[i];
+          if(g===exp){ok++;say('✓ '+e+' → '+exp,'sys');return}
+          let d='';
+          if(g==='None')d='Sua função devolveu None. Falta o return? (o print mostra, mas não devolve o valor)';
+          else if(g==='Ellipsis')d='Ainda há "..." no código: troque pelas suas respostas.';
+          else if(g&&g.startsWith('ERRO NameError'))d='A função não existe com esse nome. Confira o def.';
+          else if(g&&/ERRO TypeError.*ellipsis/i.test(g))d='Ainda há "..." no código: troque pelas suas respostas.';
+          say('✗ '+e+': esperado '+exp+', obtido '+(g===undefined?'(nada)':g)+(d?'\n   💡 '+d:''),'err')})}}
+  }finally{testBuf=null}
+  if(stopped)return say('■ Verificação interrompida','err');
+  let win=tot>0&&ok===tot;
+  if(win){const src=noComments(code);
+    for(const [re,msg,fl] of ex.req||[])if(!new RegExp(re,fl||'').test(src)){win=false;say('Quase! A saída está certa, mas: '+msg,'tip');break}}
+  const nx=EX[EX.indexOf(ex)+1];
+  if(win)say('🎉 Exercício concluído! ('+ok+'/'+tot+')'+(nx?' Próximo: '+nx.t:' Você terminou todos!'),'sys');
+  else if(ok<tot)say(ok+' de '+tot+' testes passaram. Leia a mensagem acima, use as dicas se precisar e tente de novo.','tip');
+  if(win){const d=exDone();d[ex.id]=true;store.set('ide_done',d)}
+  else{const t=exS(),x=t[ex.id]||{h:0,f:0};x.f++;t[ex.id]=x;store.set('ide_exs',t)}
+  renderEx();renderExBar()}
+function tab(i){['p1','p2','p3'].forEach((p,j)=>{$(p).style.display=i===j?'':'none';$('t'+(j+1)).className=i===j?'on':''});if(i===2)renderEx()}
+['t1','t2','t3'].forEach((t,i)=>$(t).onclick=()=>tab(i));
+drawCells();
+cm.on('cursorActivity',()=>{const p=cm.getCursor();$('pos').textContent='Ln '+(p.line+1)+', Col '+(p.ch+1)});
+(()=>{const rz=$('rz'),con=$('console'),work=rz.parentNode;let drag=false;
+  rz.addEventListener('pointerdown',e=>{drag=true;rz.setPointerCapture(e.pointerId)});
+  rz.addEventListener('pointermove',e=>{if(!drag)return;const r=work.getBoundingClientRect();
+    con.style.height=Math.max(80,Math.min(r.bottom-e.clientY,r.height-160))+'px';cm.refresh()});
+  rz.addEventListener('pointerup',()=>{drag=false})})();
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  cm.setOption('theme',t==='light'?'default':'material-darker');
+  $('themeic').setAttribute('href',t==='light'?'#i-moon':'#i-sun');
+  $('theme').querySelector('.t').textContent=t==='light'?'Modo escuro':'Modo claro';
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t==='light'?'#f6f8fa':'#1e2124';
+  store.set('ide_theme',t);cm.refresh()}
+$('theme').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');
+applyTheme(store.get('ide_theme','dark')==='light'?'light':'dark');
+(()=>{
+  const bar=$('symbar'),vv=window.visualViewport;
+  const ins=t=>{cm.replaceSelection(t);cm.focus()};
+  const pair=(o,c)=>{const sel=cm.getSelection();cm.replaceSelection(o+sel+c);
+    if(!sel){const p=cm.getCursor();cm.setCursor({line:p.line,ch:p.ch-1})}cm.focus()};
+  const KEYS=[['Tab',()=>cm.somethingSelected()?cm.execCommand('indentMore'):ins('    '),'k','Recuar'],
+    ['⇤',()=>cm.execCommand('indentLess'),'k','Desfazer recuo'],
+    ['↶',()=>cm.undo(),'k','Desfazer'],['↷',()=>cm.redo(),'k','Refazer'],['Buscar',()=>cm.execCommand('find'),'k','Buscar no arquivo'],['# ⇄',()=>cm.execCommand('toggleComment'),'k','Comentar ou descomentar a linha'],
+    ['←',()=>cm.execCommand('goCharLeft'),'k','Cursor para a esquerda'],['→',()=>cm.execCommand('goCharRight'),'k','Cursor para a direita'],
+    ['()',()=>pair('(',')')],['[]',()=>pair('[',']')],['{}',()=>pair('{','}')],['""',()=>pair('"','"')],["''",()=>pair("'","'")],
+    ...[':','=','#','_','.',',','+','-','*','/','<','>','!','%','&','|','\\'].map(c=>[c,()=>ins(c)])];
+  for(const [l,f,cls,t] of KEYS){const b=document.createElement('button');b.type='button';b.textContent=l;
+    if(cls)b.className=cls;if(t)b.setAttribute('aria-label',t);b.onclick=f;bar.appendChild(b)}
+  bar.addEventListener('mousedown',e=>e.preventDefault());   // não tira o foco do editor (o teclado continua aberto)
+  const place=()=>{bar.style.bottom=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px':'0'};
+  if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place)}
+  const show=on=>{on=on&&(matchMedia('(pointer:coarse)').matches||innerWidth<=800);
+    bar.classList.toggle('on',on);document.body.classList.toggle('symbar-on',on);if(on)place()};
+  cm.on('focus',()=>show(true));
+  cm.on('blur',()=>setTimeout(()=>{if(!cm.hasFocus())show(false)},150));
+})();
+// ---- armazenamento grande (IndexedDB) + autosave ----
+const idb={db:null,
+  open(){return new Promise(r=>{try{const q=indexedDB.open('pyide',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r(true)};q.onerror=()=>r(false)}catch(e){r(false)}})},
+  get(k){return new Promise(r=>{if(!this.db)return r(null);try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})},
+  set(k,v){return new Promise(r=>{if(!this.db)return r(false);try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})}};
+let idT,asT;
+function saveIDB(){clearTimeout(idT);idT=setTimeout(()=>idb.set('ws',ws),300)}
+cm.on('change',()=>{clearTimeout(asT);asT=setTimeout(persist,700)});
+addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+(async()=>{
+  if(!await idb.open())return;
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  const d=await idb.get('ws');
+  if(d&&d.files&&Object.keys(d.files).length&&(d.t||0)>(ws.t||0)){ws=d;if(!Array.isArray(ws.tabs))ws.tabs=[];if(!Array.isArray(ws.dirs))ws.dirs=[];resetDocs();show(cur in ws.files?cur:Object.keys(ws.files)[0])}
+  else persist()})();
+// ---- exportar / importar .zip ----
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}
+  return b=>{let c=~0;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return ~c>>>0}})();
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0,cnt=0;
+  const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const u16=(v,a)=>a.push(v&255,(v>>>8)&255),u32=(v,a)=>a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255);
+  for(const [name,text] of Object.entries(files)){
+    const nb=enc.encode(name),db=enc.encode(text),crc=CRC(db),h=[],c=[];
+    u32(0x04034b50,h);u16(20,h);u16(0x0800,h);u16(0,h);u16(tm,h);u16(dt,h);u32(crc,h);u32(db.length,h);u32(db.length,h);u16(nb.length,h);u16(0,h);
+    parts.push(new Uint8Array(h),nb,db);
+    u32(0x02014b50,c);u16(20,c);u16(20,c);u16(0x0800,c);u16(0,c);u16(tm,c);u16(dt,c);u32(crc,c);u32(db.length,c);u32(db.length,c);u16(nb.length,c);u16(0,c);u16(0,c);u16(0,c);u16(0,c);u32(0,c);u32(off,c);
+    cen.push(new Uint8Array(c),nb);off+=h.length+nb.length+db.length;cnt++}
+  let csz=0;cen.forEach(x=>csz+=x.length);const e=[];
+  u32(0x06054b50,e);u16(0,e);u16(0,e);u16(cnt,e);u16(cnt,e);u32(csz,e);u32(off,e);u16(0,e);
+  return new Blob([...parts,...cen,new Uint8Array(e)],{type:'application/zip'})}
+async function readZip(buf){
+  const v=new DataView(buf),u8=new Uint8Array(buf),dec=new TextDecoder(),out={};let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('não é um arquivo .zip válido');
+  const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);
+  for(let i=0;i<n;i++){
+    if(v.getUint32(p,true)!==0x02014b50)throw new Error('zip corrompido');
+    const meth=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),el=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+    if(name.endsWith('/'))continue;
+    const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u8.subarray(ds,ds+csz);
+    if(meth===0)out[name]=dec.decode(raw);
+    else if(meth===8&&window.DecompressionStream){
+      const st=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      out[name]=dec.decode(new Uint8Array(await new Response(st).arrayBuffer()))}
+    else out[name]=null}
+  return out}
+function bkUpdate(){const t=store.get('ide_backup',0),el=$('bk');
+  if(!t){el.textContent='Backup: nunca';el.className='bk warn';return}
+  const d=Math.floor((Date.now()-t)/864e5);el.textContent='Backup: '+(d<1?'hoje':'há '+d+(d===1?' dia':' dias'));el.className='bk'+(d>=7?' warn':'')}
+$('bk').onclick=()=>$('zexp').click();bkUpdate();
+$('zexp').onclick=async()=>{
+  persist();const n=Object.keys(ws.files).length;if(!n)return;
+  const blob=makeZip(ws.files),fn='pyide-projeto-'+new Date().toISOString().slice(0,10)+'.zip',file=new File([blob],fn,{type:'application/zip'});
+  try{
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'Projeto PyIDE'});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    store.set('ide_backup',Date.now());bkUpdate();say('Projeto exportado: '+fn+' ('+n+' arquivos)','sys')}
+  catch(e){if(e.name!=='AbortError')say('Não foi possível exportar: '+e.message,'err')}};
+$('zimp').onclick=()=>$('zf').click();
+$('zf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const z=await readZip(await f.arrayBuffer()),okx=/\.(py|txt|csv|json|md)$/i,items=[];let skip=0;
+    for(const [n0,t] of Object.entries(z)){
+      const n=n0.replace(/\\/g,'/').split('/').filter(x=>x&&x!=='.'&&x!=='..').join('/');
+      if(!n||t===null||!okx.test(n)||n.split('/').some(x=>x.startsWith('.')||x==='__pycache__')){skip++;continue}items.push([n,t])}
+    if(!items.length)return say('Nenhum arquivo .py, .txt, .csv, .json ou .md encontrado no zip.','err');
+    persist();const clash=items.filter(([n])=>n in ws.files).length;
+    if(clash&&!await askConfirm({title:'Substituir arquivos?',msg:clash+' arquivo(s) do zip já existem no projeto e serão substituídos.',ok:'Substituir',danger:true}))return;
+    items.forEach(([n,t])=>setFileText(n,t));
+    show(cur in ws.files?cur:Object.keys(ws.files)[0]);persist();
+    say('Importado: '+(items.length-clash)+' novo(s), '+clash+' substituído(s)'+(skip?', '+skip+' ignorado(s)':'')+'.','sys')}
+  catch(err){say('Não foi possível importar: '+err.message,'err')}};
+// ---- janelas internas (no lugar de prompt/confirm/alert) ----
+const cleanPath=v=>String(v||'').replace(/\\/g,'/').split('/').map(x=>x.trim()).filter(x=>x&&x!=='.'&&x!=='..').join('/');
+const BADCH=/[<>:"|?*]/;
+function pathErr(v,self){const n=cleanPath(v);if(!n)return 'Digite um nome.';if(BADCH.test(n))return 'Evite os caracteres < > : " | ? *';
+  if(n!==self&&(ws.dirs.includes(n)||Object.keys(ws.files).some(p=>p===n||p.startsWith(n+'/'))))return 'Já existe algo com esse nome.';return ''}
+function nameErr(v,dir){let n=cleanPath(v);if(!n)return 'Digite um nome.';if(BADCH.test(n))return 'Evite os caracteres < > : " | ? *';
+  if(!/\.[A-Za-z0-9]+$/.test(n))n+='.py';return (dir?dir+'/'+n:n) in ws.files?'Já existe um arquivo com esse nome.':''}
+const MODAL=document.createElement('div');MODAL.id='modal';MODAL.hidden=true;
+MODAL.innerHTML='<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt"></h3><p id="mm"></p><input id="mi" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="me" role="alert"></div><div class="mrow"><button id="mc" type="button">Cancelar</button><button id="mo" type="button" class="run">OK</button></div></div>';
+document.body.appendChild(MODAL);
+function openModal({title,msg='',input=false,value='',placeholder='',ok='OK',cancel='Cancelar',danger=false,validate}){
+  return new Promise(res=>{
+    const mi=$('mi'),me=$('me'),mo=$('mo'),mc=$('mc'),prev=document.activeElement;
+    $('mt').textContent=title;$('mm').textContent=msg;$('mm').style.display=msg?'':'none';
+    mi.style.display=me.style.display=input?'':'none';mi.value=value;mi.placeholder=placeholder;me.textContent='';
+    mo.textContent=ok;mo.className=danger?'danger':'run';mc.style.display=cancel===null?'none':'';mc.textContent=cancel||'Cancelar';
+    MODAL.hidden=false;
+    const done=v=>{MODAL.hidden=true;MODAL.onkeydown=MODAL.onclick=mo.onclick=mc.onclick=mi.oninput=null;try{prev&&prev.focus&&prev.focus()}catch(e){}res(v)};
+    const no=()=>done(input?null:false);
+    const submit=()=>{if(!input)return done(true);const err=validate?validate(mi.value):'';if(err){me.textContent=err;mi.focus();return}done(mi.value.trim())};
+    mo.onclick=submit;mc.onclick=no;MODAL.onclick=e=>{if(e.target===MODAL)no()};
+    mi.oninput=()=>{me.textContent=validate&&mi.value.trim()?validate(mi.value):''};
+    MODAL.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();no()}else if(e.key==='Enter'&&e.target!==mc){e.preventDefault();submit()}};
+    const foc=()=>{if(input){mi.focus();const a=value.lastIndexOf('/')+1,b=value.lastIndexOf('.');mi.setSelectionRange(a,b>a?b:value.length)}else mo.focus()};foc();setTimeout(()=>{if(!MODAL.hidden&&!MODAL.contains(document.activeElement))foc()},60)})}
+const askText=o=>openModal({...o,input:true,msg:o.label||''});
+const askConfirm=o=>openModal(o);
+const openSide=o=>{$('side').classList.toggle('open',o);$('bd').classList.toggle('on',o)};
+$('menu').onclick=()=>openSide(true);$('aclose').onclick=$('bd').onclick=()=>openSide(false);
+function stopRun(){worker.terminate();settle("stop");$('out').querySelectorAll('input').forEach(i=>i.parentNode.remove());
+  installing.clear();say('■ Interrompido. Reiniciando Python…','err');startWorker()}
+function install(list){if(!py)return;list.forEach(p=>installing.add(p));running=true;sync();worker.postMessage({t:'install',list})}
+$('inst').onclick=()=>{const l=$('pip').value.split(/[\s,]+/).filter(Boolean);if(l.length&&py){$('pip').value='';install(l)}};
+$('pip').onkeydown=e=>{if(e.key==='Enter')$('inst').click()};
+$('run').onclick=run;$('stop').onclick=stopRun;
+applyFont();show(cur in ws.files?cur:Object.keys(ws.files)[0]);offUpdate();startWorker();
+</script>
+</body>
+</html>

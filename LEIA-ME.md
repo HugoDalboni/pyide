@@ -31,10 +31,23 @@ Bibliotecas (numpy, pandas...) ficam disponíveis offline depois de serem usadas
 
 No Android, use o menu do Chrome → **Instalar app** (ou "Adicionar à tela inicial") para ter um ícone como um app normal.
 
+## Exercícios e projetos
+
+São 31 exercícios em 9 módulos (do `print` aos dicionários) e 4 projetos guiados
+(calculadora, jogo de adivinhação, lista de tarefas e controle de gastos), cada um
+construído em passos. Tudo é verificado automaticamente.
+
+## Modo experimental: input sem reexecutar
+
+Na aba **Bibliotecas**, a opção "Input sem reexecutar o programa" faz o `input()` pausar
+o programa de verdade (em vez de rodar tudo de novo a cada resposta) e deixa o botão
+**Parar** instantâneo. Funciona no Chrome, Edge e Firefox, com o app aberto pelo endereço
+https e o modo offline ativo. Se algo der errado, é só desligar a opção.
+
 ## Atualizar o app
 
 Depois de alterar qualquer arquivo, aumente a versão no começo do `sw.js`
-(`const VERSAO = 'pyide-v3'` → `'pyide-v4'`). Assim os aparelhos baixam a versão nova.
+(`const VERSAO = 'pyide-v4'` → `'pyide-v5'`). Assim os aparelhos baixam a versão nova.
 
 ## Atalhos do editor
 

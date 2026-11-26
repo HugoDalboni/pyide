@@ -66,7 +66,9 @@ aside{width:272px;background:var(--panel);border-right:1px solid var(--line);ove
 #p1 small,#p2 small{color:var(--mut);font-size:11.5px;line-height:1.5;display:block;margin-top:10px}
 .lib h4{margin:14px 0 4px;font-size:12px;font-weight:600;color:var(--mut)}
 .lb{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--line2)}
-.lb button{padding:2px 10px;font-size:12px}.ok{color:var(--lime)}
+.lb button{padding:2px 10px;font-size:12px}
+.xp small{display:block;margin-top:8px;font-size:11.5px;line-height:1.5}.xp small.mut{color:var(--mut)}
+label.chk{display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer}label.chk input{width:auto;accent-color:var(--mint)}.ok{color:var(--lime)}
 .card{margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .card>b{font-size:14px;font-weight:600}
 .eh{margin:14px 0 4px;font-size:12px;font-weight:600;color:var(--mint)}
@@ -110,7 +112,8 @@ button.ic{padding:4px 7px;font-size:12px;font-weight:600}
 #out:empty::before{content:"A saída do programa aparece aqui. Execute com Ctrl+Enter.";color:var(--lnum);font-family:Inter,system-ui,sans-serif}
 .err{color:var(--err)}.sys{color:var(--blue)}.tip{color:var(--amber)}
 #out img{max-width:100%;background:#fff;border-radius:8px;display:block;margin:8px 0}
-#out input{width:60%;background:transparent;color:var(--tx);border:0;border-bottom:1px solid var(--blue);border-radius:0;padding:0 4px;font:inherit;outline:0}
+#out .ask{display:flex;align-items:center;gap:4px}#out .send{padding:2px 10px;font:12px Inter,system-ui,sans-serif;flex:none}
+#out input{flex:1;min-width:0;width:60%;background:transparent;color:var(--tx);border:0;border-bottom:1px solid var(--blue);border-radius:0;padding:0 4px;font:inherit;outline:0}
 #stepbar{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px;max-height:40%;overflow:auto}
 .sr{display:flex;gap:6px;align-items:center}.sr span{color:var(--mut);font-size:12px;white-space:nowrap}
 .sr input[type=range]{accent-color:var(--mint);padding:0;border:0;background:transparent}
@@ -148,6 +151,7 @@ body.symbar-on{padding-bottom:54px}
 .xprog span{color:var(--mut)}
 .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint);border-radius:4px;transition:width .3s}
 .xmod{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px;padding:0 4px;font-size:12px;font-weight:600;color:var(--mint)}
+.xsec{margin:22px 0 2px;padding-top:12px;border-top:1px solid var(--line);font-weight:600;font-size:13px}
 .xmod small{color:var(--mut);font-weight:500}
 #exlist .f{font-size:12.5px}#exlist .f b{display:inline-block;width:14px}.todo{color:var(--lnum)}
 .xnav{display:flex;align-items:center;gap:4px;margin:-2px 0 0}.xnav span{flex:1;text-align:center;color:var(--mut);font-size:12px}
@@ -169,7 +173,18 @@ body.symbar-on{padding-bottom:54px}
 button.nx{width:100%;justify-content:center;margin-top:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #menu{display:none}
+#mtabs{display:none}
 @media(max-width:800px){
+ #mtabs{display:flex;flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
+ #mtabs button{flex:1;justify-content:center;border:0;border-radius:0;background:transparent;color:var(--mut);padding:9px 0;font-weight:500;border-bottom:2px solid transparent;position:relative}
+ #mtabs button.on{color:var(--tx);border-bottom-color:var(--mint)}
+ #mdot{display:none;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-left:2px}#mdot.on{display:inline-block}
+ #rz{display:none}
+ body:not(.m-con) #console{display:none}
+ body.m-con #crumb,body.m-con #exbar,body.m-con #ed,body.m-con #stepbar{display:none!important}
+ body.m-con #console{flex:1;height:auto!important;min-height:0}
+ body.m-con #symbar{display:none!important}body.m-con.symbar-on{padding-bottom:0}
+ #out{font-size:13px}
  #menu{display:inline-flex}#aclose{display:flex;width:calc(100% - 24px);margin:10px 12px 0;justify-content:center}
  aside{position:fixed;left:0;top:0;bottom:0;width:min(86vw,320px);z-index:100;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 18px #000a}
  aside.open{transform:none}
@@ -262,10 +277,15 @@ button.nx{width:100%;justify-content:center;margin-top:12px}
     <button style="margin:6px 0;width:100%" id="inst">pip install</button>
     <div id="libs"></div>
     <p><small>Só pacotes do Pyodide e Python puros do PyPI. Torch/TensorFlow não rodam no navegador.</small></p>
+    <div class="card xp"><b>🧪 Experimental</b>
+      <label class="chk"><input type="checkbox" id="syncin"> Input sem reexecutar o programa</label>
+      <small id="syncst"></small>
+      <small class="mut">Se algo der errado, desligue aqui: a página recarrega no modo atual.</small></div>
   </div>
 <div id="p3" style="display:none"><div id="exlist"></div><div id="excard"></div></div>
 </aside>
 <div class="work">
+ <div id="mtabs" role="tablist"><button id="mte" class="on" role="tab">Editor</button><button id="mtc" role="tab">Console<i id="mdot"></i></button></div>
  <div id="crumb"><div id="ftabs" role="tablist" aria-label="Arquivos abertos"></div>
   <div class="tools">
    <button class="ghost ic" id="bfind" title="Buscar (Ctrl+F)" aria-label="Buscar"><svg class="i"><use href="#i-search"/></svg></button>
@@ -302,7 +322,16 @@ button.nx{width:100%;justify-content:center;margin-top:12px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/indent-fold.min.js" crossorigin="anonymous"></script>
 <script id="wk" type="text/plain">
 importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
-let py,n=0,patched=false,sess=null;
+let py,n=0,patched=false,sess=null,ctl=null,dat=null;
+self.syncIn=false;
+// Modo síncrono: pausa o Python até a página escrever a resposta no SharedArrayBuffer
+self.reqInput=msg=>{
+  Atomics.store(ctl,0,0);
+  postMessage({t:'needsync',prompt:msg});
+  Atomics.wait(ctl,0,0);
+  if(Atomics.load(ctl,0)!==1)return null;
+  const len=Atomics.load(ctl,1),b=new Uint8Array(len);b.set(dat.subarray(0,len));
+  return new TextDecoder().decode(b)};
 self.ansList=[];self.needPrompt=null;self.quiet=false;self.curN=()=>n;
 self.showImg=b=>postMessage({t:'img',i:n++,b64:b});
 const emit=(text,cls)=>postMessage({t:'out',i:n++,text,cls});
@@ -314,6 +343,12 @@ def _input(msg=""):
     a=js.ansList
     if k < a.length:
         r=str(a[k])
+        if not js.quiet: print(str(msg)+r)
+        return r
+    if js.syncIn:
+        r=js.reqInput(str(msg))
+        if r is None: raise KeyboardInterrupt()
+        r=str(r)
         if not js.quiet: print(str(msg)+r)
         return r
     js.needPrompt=str(msg)
@@ -358,7 +393,7 @@ async function instAll(list){
   }
 }
 async function runIt(m){
-  n=0;self.ansList=m.answers;self.needPrompt=null;self.quiet=!!m.quiet;var tr=null;
+  n=0;self.ansList=m.answers;self.needPrompt=null;self.quiet=!!m.quiet;self.syncIn=!!ctl&&!m.quiet;var tr=null;
   try{
     const R='/home/pyodide/',dn=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';
     for(const p in m.files){const d=dn(p);if(d)try{py.FS.mkdirTree(R+d)}catch(e){}py.FS.writeFile(R+p,m.files[p])}
@@ -397,6 +432,7 @@ onmessage=async e=>{
     if(m.t==='init'){
       py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});
       py.setStdout({batched:s=>emit(s)});py.setStderr({batched:s=>emit(s,'err')});
+      if(m.sab){ctl=new Int32Array(m.sab,0,4);dat=new Uint8Array(m.sab,16);try{py.setInterruptBuffer(new Uint8Array(m.intr))}catch(e){}}
       py.runPython(HOOK);py.runPython(TRACE);await instAll(m.pkgs);postMessage({t:'ready',v:py.version});
     }else if(m.t==='install'){await instAll(m.list);postMessage({t:'ready'})}
     else if(m.t==='run')await runIt(m);
@@ -430,8 +466,14 @@ const cm=CodeMirror($('ed'),{value:'',mode:'python',theme:'material-darker',line
     'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Ctrl-H':'replace','Cmd-Alt-F':'replace','Ctrl-G':'jumpToLine','Cmd-L':'jumpToLine',
     'Ctrl-D':dupLine,'Cmd-D':dupLine,'Alt-Up':moveLine(-1),'Alt-Down':moveLine(1),
     'Ctrl-Q':c=>c.foldCode(c.getCursor())}});
-function say(t,c){const d=document.createElement('div');if(c)d.className=c;d.textContent=t;$('out').appendChild(d);$('out').scrollTop=1e9}
-window.showImg=b64=>{const i=new Image();i.src='data:image/png;base64,'+b64;$('out').appendChild(i)};
+function say(t,c){const d=document.createElement('div');if(c)d.className=c;d.textContent=t;$('out').appendChild(d);$('out').scrollTop=1e9;outNew()}
+// ---- celular: alterna entre Editor e Console ----
+const isMobile=()=>matchMedia('(max-width:800px)').matches;
+function mview(v){const con=v==='con';document.body.classList.toggle('m-con',con);
+  $('mte').classList.toggle('on',!con);$('mtc').classList.toggle('on',con);if(con){$('mdot').classList.remove('on');$('out').scrollTop=1e9}else cm.refresh()}
+function outNew(){if(isMobile()&&!document.body.classList.contains('m-con'))$('mdot').classList.add('on')}
+$('mte').onclick=()=>{mview('ed');cm.focus()};$('mtc').onclick=()=>mview('con');
+window.showImg=b64=>{const i=new Image();i.src='data:image/png;base64,'+b64;$('out').appendChild(i);outNew()};
 // ---- um documento por arquivo: cada aba guarda o próprio desfazer/refazer e posição do cursor ----
 let docs={};
 if(!Array.isArray(ws.tabs))ws.tabs=[];
@@ -630,6 +672,20 @@ function sync(){py=ready&&!running;$('run').disabled=!py;$('runsel').disabled=!p
 let npShown=false;
 function noPy(m){setSt('Erro ao carregar Python');if(npShown)return;npShown=true;
   say('Não foi possível iniciar o Python neste ambiente'+(m?' ('+String(m).slice(0,110)+')':'')+'.\n'+(navigator.onLine?'Pré-visualizações dentro de chats bloqueiam Web Workers e WebAssembly. Abra o app pelo navegador (Chrome, Edge ou Firefox).':'Você está sem internet e o Python ainda não foi salvo neste aparelho. Abra o app uma vez com internet para ativar o modo offline.'),'err')}
+// ---- modo experimental: input síncrono (precisa de crossOriginIsolated, ativado pelo Service Worker) ----
+const SYNC_PREF=store.get('ide_sync',false);
+const SYNC=SYNC_PREF&&self.crossOriginIsolated===true&&typeof SharedArrayBuffer!=='undefined';
+let syncSab=null,syncCtl=null,syncDat=null,intrSab=null,intr=null,syncWaiting=false;
+if(SYNC){syncSab=new SharedArrayBuffer(16+65536);syncCtl=new Int32Array(syncSab,0,4);syncDat=new Uint8Array(syncSab,16);
+  intrSab=new SharedArrayBuffer(4);intr=new Uint8Array(intrSab)}
+async function setSyncFlag(on){store.set('ide_sync',on);
+  try{const c=await caches.open('pyide-flags'),u=new URL('flag-coi',location.href).href;if(on)await c.put(u,new Response('1'));else await c.delete(u)}catch(e){}
+  persist();location.reload()}
+function syncUI(){const cb=$('syncin'),st=$('syncst');cb.checked=SYNC_PREF;
+  st.textContent=!SYNC_PREF?'Desligado: cada input() executa o programa de novo desde o início.'
+    :SYNC?'✓ Ativo: o programa pausa no input() e o botão Parar interrompe na hora.'
+    :'Ligado, mas ainda não ativou neste navegador. Precisa do Chrome, Edge ou Firefox, aberto pelo endereço https com o rodapé mostrando "Offline ✓". Recarregue a página mais uma vez.';
+  st.className=SYNC?'ok':SYNC_PREF?'tip':''}
 // Com o Service Worker ativo, o worker do Python é servido como arquivo do site (pyworker.js),
 // assim os downloads dele (Pyodide, pacotes) também passam pelo cache offline.
 // Aberto como arquivo local (file://) ou sem Service Worker, usa um Blob como antes.
@@ -646,7 +702,7 @@ async function startWorker(viaBlob){
     worker=await makeWorker(viaBlob);
     worker.onmessage=onMsg;
     worker.onerror=e=>{if(!ready&&!viaBlob){try{worker.terminate()}catch(_){}startWorker(true)}else noPy(e&&e.message)};
-    worker.postMessage({t:'init',pkgs:[...pkgs]});
+    worker.postMessage({t:'init',pkgs:[...pkgs],sab:syncSab,intr:intrSab});
   }catch(e){noPy(e.message)}
 }
 // ---- modo offline (PWA) ----
@@ -693,20 +749,29 @@ function onMsg({data:m}){
       else say('Falha ao instalar '+m.p+': '+m.msg+(navigator.onLine?'':' (sem internet: só dá para usar bibliotecas que já foram baixadas antes)'),'err');render()}}
   else if(m.t==='ready'){ready=true;running=false;if(m.v)ver=m.v;sync();setSt('Pronto (Python '+ver+')')}
   else if(m.t==='trace'){onTrace(m)}
-  else if(m.t==='pyerr'){if(testBuf)testErr=m.text;else showErr(m.text)}
+  else if(m.t==='pyerr'){if(stopping)return;if(testBuf)testErr=m.text;else showErr(m.text)}
+  else if(m.t==='needsync'){syncWaiting=true;setSt('Aguardando entrada…');askInput(m.prompt)}
   else if(m.t==='need'){if(testWait){running=false;sync();settle('need')}else{setSt('Aguardando entrada…');askInput(m.prompt)}}
-  else if(m.t==='done'){running=false;sync();setSt('Pronto (Python '+ver+')');settle('done')}
+  else if(m.t==='done'){syncWaiting=false;if(stopping){clearTimeout(stopT);stopping=false;running=false;sync();setSt('Pronto (Python '+ver+')');say('■ Interrompido.','err');settle('stop');return}
+    running=false;sync();setSt('Pronto (Python '+ver+')');settle('done')}
   else if(m.t==='fatal'){say(m.msg,'err');setSt('Erro ao carregar Python')}
 }
+function answerInput(v){
+  if(syncWaiting){syncWaiting=false;const b=new TextEncoder().encode(v).slice(0,syncDat.length);syncDat.set(b);
+    Atomics.store(syncCtl,1,b.length);Atomics.store(syncCtl,0,1);Atomics.notify(syncCtl,0);setSt('Executando…');return}
+  answers.push(v);go()}
 function askInput(p){
   const d=document.createElement('div'),s=document.createElement('span'),i=document.createElement('input');
-  s.textContent=p;d.append(s,i);$('out').appendChild(d);i.focus();$('out').scrollTop=1e9;
-  i.onkeydown=e=>{if(e.key==='Enter'){answers.push(i.value);d.remove();go()}};
+  const b=document.createElement('button');b.type='button';b.className='send';b.textContent='Enviar';b.setAttribute('aria-label','Enviar resposta');
+  i.setAttribute('enterkeyhint','send');i.autocapitalize='off';i.autocomplete='off';
+  s.textContent=p;d.className='ask';d.append(s,i,b);$('out').appendChild(d);if(isMobile())mview('con');i.focus();$('out').scrollTop=1e9;
+  const send=()=>{d.remove();answerInput(i.value)};
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};b.onclick=send;
 }
 let lastRun={mode:'file',code:'',off:0},errLine=null;
 function clearErr(){traceBuf=null;closeStep();if(errLine!==null){try{cm.removeLineClass(errLine,'background','errline')}catch(e){}errLine=null}}
 cm.on('change',clearErr);
-function go(){running=true;sync();setSt('Executando…');
+function go(){running=true;sync();setSt('Executando…');if(intr)Atomics.store(intr,0,0);if(isMobile()&&!testBuf)mview('con');
   worker.postMessage({t:'run',files:ws.files,cur,code:lastRun.code,mode:lastRun.mode,answers,seed,quiet:!!testBuf})}
 function run(){
   if(!py)return;persist();
@@ -808,7 +873,7 @@ $('sa').onclick=()=>{if(tplay){clearInterval(tplay);tplay=null;$('sa').textConte
 // io: [[entradas], saída esperada]  ou  fn: [[chamada, repr esperado]],  req: [[regex, mensagem, flags?]]
 const C=String.raw;
 const tabu=n=>[...Array(10)].map((_,i)=>n+' x '+(i+1)+' = '+n*(i+1)).join('\n');
-const EXMODS=['Primeiros passos','Variáveis','Conversando com o usuário','Tomando decisões','Repetições','Trabalhando com textos','Listas','Funções','Dicionários'];
+const EXMODS=['Primeiros passos','Variáveis','Conversando com o usuário','Tomando decisões','Repetições','Trabalhando com textos','Listas','Funções','Dicionários','Projeto: Calculadora','Projeto: Jogo de adivinhação','Projeto: Lista de tarefas','Projeto: Controle de gastos'];
 const EX=[
 // ===== 1. Primeiros passos =====
 {id:'ola',mod:0,t:'Mostrando texto: print',
@@ -1657,7 +1722,495 @@ else:
     print("Produto não encontrado")
 `,
  solExp:["O dicionário de preços.","Lê o nome do produto.","Testa se ele é uma das chaves.","Busca o preço e mostra com 2 casas.","Senão...","...avisa que não encontrou."],
- io:[[['leite'],'R$ 4.50'],[['arroz'],'R$ 22.00'],[['chá'],'Produto não encontrado']]}
+ io:[[['leite'],'R$ 4.50'],[['arroz'],'R$ 22.00'],[['chá'],'Produto não encontrado']]},
+
+// ===== Projetos guiados =====
+{id:'calc1',mod:9,t:'Calculadora: escolhendo a operação',
+ learn:"Chegou a hora de juntar tudo num programa de verdade! Nos próximos passos você vai construir uma calculadora, um pedaço de cada vez.\n\nPrimeiro passo: o usuário digita um número, a operação (+, -, * ou /) e outro número. A operação é um **texto**, então dá para compará-la com `==`, como qualquer string.\n\nNovidade: um `if` pode ficar **dentro** de outro. Isso é útil para checar um caso especial, como a divisão por zero, só quando a operação é uma divisão.",
+ ex:C`op = input("Operação: ")
+if op == "+":
+    print("vou somar")
+elif op == "/":
+    if 1 == 1:
+        print("vou dividir")
+else:
+    print("não conheço")`,
+ exp:["A operação é lida como texto.","Compara o texto com \"+\".","Mostra vou somar.","Senão, se for \"/\"...","...um if dentro do elif: repare no recuo de 8 espaços na linha de baixo.","Mostra vou dividir.","Qualquer outra coisa...","...mostra não conheço."],
+ warn:["Converter a operação com `float()`. Só os números são convertidos; o sinal continua texto.","Dividir antes de checar se o divisor é zero (ZeroDivisionError)."],
+ d:"Leia um número (float), uma operação (+, -, * ou /) e outro número (float), um por linha, e mostre:\nResultado: X\nSe for divisão por zero, mostre Erro: divisão por zero\nSe a operação não for nenhuma das quatro, mostre Operação inválida",
+ h:['a = float(input()), op = input(), b = float(input())','Use if op == "+": ... elif op == "-": ... e assim por diante.','Na divisão: elif op == "/": e dentro dele if b == 0: print("Erro: divisão por zero") else: print(f"Resultado: {a / b}")'],
+ start:C`a = float(input())
+op = input()
+b = float(input())
+
+if op == "+":
+    print(f"Resultado: {a + b}")
+# continue com elif para -, * e /
+# na divisão, cheque antes se b é zero
+# no final, um else para "Operação inválida"
+`,
+ sol:C`a = float(input())
+op = input()
+b = float(input())
+if op == "+":
+    print(f"Resultado: {a + b}")
+elif op == "-":
+    print(f"Resultado: {a - b}")
+elif op == "*":
+    print(f"Resultado: {a * b}")
+elif op == "/":
+    if b == 0:
+        print("Erro: divisão por zero")
+    else:
+        print(f"Resultado: {a / b}")
+else:
+    print("Operação inválida")
+`,
+ solExp:["Lê o primeiro número.","Lê a operação (texto).","Lê o segundo número.","Soma?","Mostra a soma.","Subtração?","Mostra a diferença.","Multiplicação?","Mostra o produto.","Divisão?","Primeiro checa o caso especial...","...e avisa sem tentar dividir.","Se b não é zero...","...divide normalmente.","Nenhuma das quatro...","...operação inválida."],
+ io:[[['2','+','3'],'Resultado: 5.0'],[['10','/','4'],'Resultado: 2.5'],[['7','/','0'],'Erro: divisão por zero'],[['3','x','2'],'Operação inválida'],[['6','*','7'],'Resultado: 42.0'],[['5','-','8'],'Resultado: -3.0']]},
+
+{id:'calc2',mod:9,t:'Calculadora: organizando numa função',
+ learn:"Programas maiores ficam mais fáceis de entender quando cada tarefa vira uma **função**. Vamos mover o cálculo para uma função `calcular(a, op, b)` que **devolve** o resultado.\n\nUma função pode devolver coisas de tipos diferentes conforme o caso: um número quando dá certo, ou um texto com a mensagem de erro. Lembre que, quando o Python chega num `return`, a função termina na hora, então não precisa de `else` depois de cada `return`.",
+ ex:C`def sinal(n):
+    if n > 0:
+        return "positivo"
+    if n < 0:
+        return "negativo"
+    return "zero"
+
+print(sinal(5), sinal(-2), sinal(0))`,
+ exp:["Define a função.","Se for maior que zero...","...devolve e termina aqui.","Só chega aqui se não for positivo.","Devolve negativo.","Se não foi nenhum dos dois, sobrou o zero.","","Mostra positivo negativo zero."],
+ warn:["Usar `print` dentro da função em vez de `return`: o verificador recebe None.","Ler os números com `input()` dentro da função. Aqui os valores chegam pelos parâmetros."],
+ d:"Escreva a função calcular(a, op, b) que devolve o resultado da operação. Para divisão por zero, devolva o texto Erro: divisão por zero e, para uma operação desconhecida, devolva Operação inválida.\nEx.: calcular(2, \"+\", 3) → 5",
+ h:['Comece com if op == "+": return a + b','Na divisão: if b == 0: return "Erro: divisão por zero" e depois return a / b','A última linha da função é return "Operação inválida"'],
+ start:C`def calcular(a, op, b):
+    if op == "+":
+        return a + b
+    # complete para -, * e /
+    # e devolva "Operação inválida" no final
+
+print(calcular(2, "+", 3))
+`,
+ sol:C`def calcular(a, op, b):
+    if op == "+":
+        return a + b
+    if op == "-":
+        return a - b
+    if op == "*":
+        return a * b
+    if op == "/":
+        if b == 0:
+            return "Erro: divisão por zero"
+        return a / b
+    return "Operação inválida"
+`,
+ solExp:["Define a função com três parâmetros.","Soma?","Devolve e termina.","Subtração?","Devolve a diferença.","Multiplicação?","Devolve o produto.","Divisão?","O caso especial primeiro...","...devolve a mensagem de erro.","Senão, divide.","Se nenhum if devolveu nada, a operação é desconhecida."],
+ fn:[['calcular(2, "+", 3)','5'],['calcular(10, "/", 4)','2.5'],['calcular(7, "/", 0)',"'Erro: divisão por zero'"],['calcular(3, "x", 2)',"'Operação inválida'"],['calcular(6, "*", 7)','42'],['calcular(5, "-", 8)','-3']]},
+
+{id:'calc3',mod:9,t:'Calculadora: repetindo até sair',
+ learn:"Uma calculadora de verdade não fecha depois de uma conta. Para repetir até o usuário pedir para sair, existe um padrão muito usado: `while True` com `break`.\n\n`while True` repete para sempre, e o `break` **sai do laço na hora**, de qualquer ponto de dentro dele. Assim, a regra de parada fica escrita exatamente onde ela acontece.",
+ ex:C`while True:
+    palavra = input("Palavra (ou fim): ")
+    if palavra == "fim":
+        break
+    print(palavra.upper())
+print("Encerrado")`,
+ exp:["Repete sem condição de parada no topo.","Lê uma palavra a cada volta.","Se a pessoa digitou fim...","...sai do laço imediatamente.","Senão, mostra a palavra em maiúsculas e volta ao início do laço.","Depois do break, o programa continua daqui."],
+ warn:["Esquecer o `break`: o laço nunca termina.","Ler os números antes de checar se é para sair: o programa pede valores à toa."],
+ d:"Use a sua função calcular (cole ela no início do arquivo) e faça a calculadora repetir: a cada volta, leia a operação. Se for sair, mostre Até mais! e encerre. Senão, leia os dois números (float) e mostre o resultado de calcular.\nEx.: +, 2, 3, sair → 5.0 e depois Até mais!",
+ h:['Estrutura: while True: op = input() e logo depois if op == "sair": print("Até mais!") e break','Depois do if: a = float(input()), b = float(input()) e print(calcular(a, op, b))'],
+ req:[["while\\s+True","Use while True para repetir."],["\\bbreak\\b","Use break para sair do laço."]],
+ start:C`# PASSO 1: cole aqui a sua função calcular do passo anterior
+
+
+# PASSO 2: o laço da calculadora
+while True:
+    op = input()
+    # se op for "sair": mostre "Até mais!" e use break
+    ...
+    a = float(input())
+    b = float(input())
+    print(...)
+`,
+ sol:C`def calcular(a, op, b):
+    if op == "+":
+        return a + b
+    if op == "-":
+        return a - b
+    if op == "*":
+        return a * b
+    if op == "/":
+        if b == 0:
+            return "Erro: divisão por zero"
+        return a / b
+    return "Operação inválida"
+
+while True:
+    op = input()
+    if op == "sair":
+        print("Até mais!")
+        break
+    a = float(input())
+    b = float(input())
+    print(calcular(a, op, b))
+`,
+ solExp:["A função do passo anterior, sem mudanças: é só reaproveitar.","A calculadora repete sem parar...","...lendo a operação primeiro.","Se for para sair...","...se despede...","...e sai do laço.","Senão, lê os números...","...","...e mostra o que a função devolveu."],
+ io:[[['+','2','3','*','4','5','sair'],'5.0\n20.0\nAté mais!'],[['sair'],'Até mais!'],[['/','1','0','sair'],'Erro: divisão por zero\nAté mais!']]},
+
+{id:'adv1',mod:10,t:'Adivinhação: a função de dica',
+ learn:"Novo projeto: um jogo em que o computador pensa num número e você tenta adivinhar. A cada palpite, o jogo diz se o número secreto é maior ou menor.\n\nComeçamos pelo coração do jogo, uma função que compara o número secreto com o palpite e devolve a dica. Separar essa lógica numa função deixa fácil de testar antes de montar o jogo.",
+ ex:C`def comparar(a, b):
+    if a > b:
+        return "a é maior"
+    elif a < b:
+        return "a é menor"
+    return "iguais"
+
+print(comparar(3, 1))`,
+ exp:["Define a função.","Se a for maior que b...","...devolve a primeira mensagem.","Se for menor...","...devolve a segunda.","Se não é maior nem menor, só pode ser igual.","","Mostra a é maior."],
+ warn:["Inverter a comparação: a dica fala do número secreto, e não do palpite.","Devolver com letras diferentes do pedido (Maior em vez de maior)."],
+ d:"Escreva a função dica(secreto, palpite) que devolve:\nmaior se o número secreto for maior que o palpite\nmenor se o número secreto for menor que o palpite\nacertou se forem iguais",
+ h:['if secreto > palpite: return "maior"','elif secreto < palpite: return "menor"','No final: return "acertou"'],
+ start:C`def dica(secreto, palpite):
+    # compare secreto com palpite e devolva "maior", "menor" ou "acertou"
+    ...
+
+print(dica(50, 30))
+`,
+ sol:C`def dica(secreto, palpite):
+    if secreto > palpite:
+        return "maior"
+    elif secreto < palpite:
+        return "menor"
+    return "acertou"
+`,
+ solExp:["Define a função.","O secreto é maior que o palpite?","Então a dica é maior.","É menor?","Dica menor.","Senão, são iguais."],
+ fn:[['dica(50, 30)',"'maior'"],['dica(10, 30)',"'menor'"],['dica(7, 7)',"'acertou'"]]},
+
+{id:'adv2',mod:10,t:'Adivinhação: o jogo completo',
+ learn:"Agora o jogo! Para testar sem sorte envolvida, o número secreto vai ser **digitado** (imagine dois jogadores: um escolhe, o outro adivinha). No próximo passo trocamos por um sorteio.\n\nO jogo junta tudo: um laço que repete até acertar, a função de dica e um **contador** de tentativas, que é um acumulador que soma 1 a cada palpite.\n\nDetalhe de capricho: \"1 tentativa\" (singular) e \"3 tentativas\" (plural). Um `if` resolve.",
+ ex:C`tentativas = 0
+for palpite in [10, 20, 30]:
+    tentativas += 1
+texto = "tentativa" if tentativas == 1 else "tentativas"
+print(f"{tentativas} {texto}")`,
+ exp:["O contador começa em 0.","Simula três palpites.","Cada palpite soma 1 no contador.","Um if numa linha só: escolhe a palavra conforme o número. Vale também escrever com if/else normal.","Mostra 3 tentativas."],
+ warn:["Contar só os erros e esquecer de contar o palpite certo.","Colocar `tentativas = 0` dentro do laço."],
+ d:"Leia o número secreto (int). Depois, leia palpites (int) até acertar. A cada erro, mostre O número é maior ou O número é menor. Ao acertar, mostre Acertou em N tentativas! (ou Acertou em 1 tentativa!).\nEx.: secreto 42 e palpites 50, 30 e 42 → menor, maior e Acertou em 3 tentativas!",
+ h:['Use while True, lendo um palpite e somando 1 em tentativas a cada volta.','d = dica(secreto, palpite). Se d == "acertou", mostre a mensagem e dê break; senão, print(f"O número é {d}")','Para o singular: if tentativas == 1: print("Acertou em 1 tentativa!")'],
+ req:[["tentativas\\s*(\\+=|=\\s*tentativas\\s*\\+)\\s*1","Conte as tentativas com tentativas += 1."]],
+ start:C`def dica(secreto, palpite):
+    if secreto > palpite:
+        return "maior"
+    elif secreto < palpite:
+        return "menor"
+    return "acertou"
+
+secreto = int(input())
+tentativas = 0
+
+while True:
+    palpite = int(input())
+    tentativas += 1
+    d = dica(secreto, palpite)
+    # se acertou: mostre a mensagem final e saia do laço
+    # senão: mostre a dica
+    ...
+`,
+ sol:C`def dica(secreto, palpite):
+    if secreto > palpite:
+        return "maior"
+    elif secreto < palpite:
+        return "menor"
+    return "acertou"
+
+secreto = int(input())
+tentativas = 0
+while True:
+    palpite = int(input())
+    tentativas += 1
+    d = dica(secreto, palpite)
+    if d == "acertou":
+        if tentativas == 1:
+            print("Acertou em 1 tentativa!")
+        else:
+            print(f"Acertou em {tentativas} tentativas!")
+        break
+    print(f"O número é {d}")
+`,
+ solExp:["A função do passo anterior.","Lê o número secreto.","Contador de tentativas.","Repete até acertar.","Lê o palpite e conta mais uma tentativa.","Pergunta à função qual é a dica.","Se acertou, escolhe a frase no singular ou no plural...","...e sai do laço com break.","Senão, mostra a dica e volta para o próximo palpite."],
+ io:[[['42','50','30','42'],'O número é menor\nO número é maior\nAcertou em 3 tentativas!'],[['7','7'],'Acertou em 1 tentativa!'],[['1','5','4','3','2','1'],'O número é menor\nO número é menor\nO número é menor\nO número é menor\nAcertou em 5 tentativas!']]},
+
+{id:'adv3',mod:10,t:'Adivinhação: sorteio com random',
+ learn:"Para o computador escolher o número sozinho, use o módulo `random`. Um **módulo** é um pacote de funções prontas que você traz para o seu programa com `import`.\n\n`random.randint(1, 100)` sorteia um inteiro de 1 até 100 (os dois inclusos).\n\nOs `import` ficam no começo do arquivo, por organização.",
+ ex:C`import random
+
+dado = random.randint(1, 6)
+print("Tirei", dado)
+print(random.choice(["pedra", "papel", "tesoura"]))`,
+ exp:["Traz o módulo random para o programa.","","Sorteia de 1 a 6, como um dado.","Mostra o número sorteado. Rode várias vezes: muda a cada execução!","`choice` sorteia um item de uma lista."],
+ warn:["Esquecer o `import random`: dá NameError.","Escrever `randint(1, 100)` sem o `random.` na frente."],
+ d:"Troque a leitura do número secreto por um sorteio de 1 a 100 com random.randint. O resto do jogo continua igual. Rode e jogue algumas vezes!\nPara verificar, o teste chuta 1, 2, 3... até acertar, então todas as dicas devem ser O número é maior.",
+ h:['No começo do arquivo: import random','Troque secreto = int(input()) por secreto = random.randint(1, 100)'],
+ req:[["import\\s+random","Importe o módulo com import random."],["randint\\(\\s*1\\s*,\\s*100\\s*\\)","Sorteie com random.randint(1, 100)."]],
+ start:C`# PASSO 1: importe o módulo random aqui
+
+def dica(secreto, palpite):
+    if secreto > palpite:
+        return "maior"
+    elif secreto < palpite:
+        return "menor"
+    return "acertou"
+
+# PASSO 2: troque esta linha por um sorteio de 1 a 100
+secreto = int(input())
+tentativas = 0
+while True:
+    palpite = int(input())
+    tentativas += 1
+    d = dica(secreto, palpite)
+    if d == "acertou":
+        if tentativas == 1:
+            print("Acertou em 1 tentativa!")
+        else:
+            print(f"Acertou em {tentativas} tentativas!")
+        break
+    print(f"O número é {d}")
+`,
+ sol:C`import random
+
+def dica(secreto, palpite):
+    if secreto > palpite:
+        return "maior"
+    elif secreto < palpite:
+        return "menor"
+    return "acertou"
+
+secreto = random.randint(1, 100)
+tentativas = 0
+while True:
+    palpite = int(input())
+    tentativas += 1
+    d = dica(secreto, palpite)
+    if d == "acertou":
+        if tentativas == 1:
+            print("Acertou em 1 tentativa!")
+        else:
+            print(f"Acertou em {tentativas} tentativas!")
+        break
+    print(f"O número é {d}")
+`,
+ solExp:["O import fica no topo.","A função de dica não mudou.","A única mudança no jogo: o número agora é sorteado.","Todo o resto é igual ao passo anterior. Desafio extra: limite o jogo a 7 tentativas!"],
+ sample:['1\n2\n3\n... (até acertar)','O número é maior\nO número é maior\n...\nAcertou em N tentativas!'],
+ io:[[Array.from({length:100},(_,i)=>String(i+1)),{re:'^(O número é maior\\n)*Acertou em \\d+ tentativas?!$'}]]},
+
+{id:'tar1',mod:11,t:'Lista de tarefas: lendo até "fim"',
+ learn:"Novo projeto: uma lista de tarefas. Primeiro, o programa lê tarefas até o usuário digitar fim e depois mostra a lista numerada.\n\nPara numerar, use `enumerate`: ele entrega a **posição e o item** a cada volta. Com `enumerate(lista, 1)`, a contagem começa em 1 (o padrão seria 0).\n\nRepare também no `if not tarefas:`, que é verdadeiro quando a lista está **vazia**.",
+ ex:C`cores = ["azul", "verde"]
+for i, cor in enumerate(cores, 1):
+    print(f"{i}. {cor}")
+vazia = []
+if not vazia:
+    print("lista vazia")`,
+ exp:["Uma lista com dois itens.","A cada volta, i recebe o número e cor recebe o item.","Mostra 1. azul e 2. verde.","Uma lista sem nada.","`not vazia` é True quando a lista não tem itens...","...e mostra lista vazia."],
+ warn:["Colocar o `enumerate` sem o `1`: a numeração começa em 0.","Adicionar o próprio fim na lista. Teste o fim antes do append."],
+ d:"Leia tarefas (uma por linha) até alguém digitar fim. Depois, mostre as tarefas numeradas no formato 1. Estudar. Se nenhuma tarefa foi digitada, mostre Nenhuma tarefa.",
+ h:['tarefas = [] e depois while True: t = input(); if t == "fim": break; tarefas.append(t)','for i, t in enumerate(tarefas, 1): print(f"{i}. {t}")','Antes do for: if not tarefas: print("Nenhuma tarefa")'],
+ req:[["enumerate\\(","Use enumerate para numerar as tarefas."]],
+ start:C`tarefas = []
+
+# PASSO 1: leia tarefas até "fim"
+while True:
+    t = input()
+    ...
+
+# PASSO 2: mostre a lista numerada (ou "Nenhuma tarefa")
+...
+`,
+ sol:C`tarefas = []
+while True:
+    t = input()
+    if t == "fim":
+        break
+    tarefas.append(t)
+if not tarefas:
+    print("Nenhuma tarefa")
+for i, t in enumerate(tarefas, 1):
+    print(f"{i}. {t}")
+`,
+ solExp:["Lista vazia para guardar as tarefas.","Lê até aparecer fim...","...","...sai do laço sem guardar o fim...","...","...senão guarda a tarefa.","Se a lista ficou vazia...","...avisa.","Mostra cada tarefa com o número...","...no formato pedido. Se a lista estiver vazia, o for simplesmente não roda."],
+ io:[[['Estudar','Treinar','fim'],'1. Estudar\n2. Treinar'],[['fim'],'Nenhuma tarefa'],[['Ler','fim'],'1. Ler']]},
+
+{id:'tar2',mod:11,t:'Lista de tarefas: comandos com split',
+ learn:"Agora o programa vira um app de comandos, como add Comprar pão, listar ou feito 1.\n\nPara separar o comando do resto do texto, use `split`: `\"add Comprar pão\".split(\" \", 1)` devolve `[\"add\", \"Comprar pão\"]`. O `1` diz para cortar **só no primeiro espaço**, assim a tarefa pode ter espaços.\n\nPara remover pelo número, use `lista.pop(posição)`, que tira e **devolve** o item. Como o usuário conta a partir de 1 e a lista a partir de 0, use `numero - 1`.",
+ ex:C`partes = "add Comprar pão".split(" ", 1)
+print(partes)
+print(partes[0], "|", partes[1])
+frutas = ["uva", "maçã", "pera"]
+tirada = frutas.pop(1)
+print(tirada, frutas)`,
+ exp:["Corta no primeiro espaço.","Mostra ['add', 'Comprar pão'].","O comando e o texto, separados.","Uma lista para o exemplo do pop.","Tira o item da posição 1 (maçã) e guarda em tirada.","Mostra maçã ['uva', 'pera']."],
+ warn:["Usar `split()` sem o limite: \"Comprar pão\" vira duas partes.","Esquecer de converter o número com `int()` antes do `pop`.","Esquecer o `- 1` e remover a tarefa errada."],
+ d:"Faça um laço que lê comandos até sair:\nadd TEXTO → guarda e mostra Adicionada: TEXTO\nlistar → mostra a lista numerada (ou Nenhuma tarefa)\nfeito N → remove a tarefa N e mostra Concluída: TEXTO (se N não existir, mostre Número inválido)\nsair → mostra Tchau! e encerra",
+ h:['No laço: partes = input().split(" ", 1) e acao = partes[0]','Para feito: n = int(partes[1]) e depois if 1 <= n <= len(tarefas): t = tarefas.pop(n - 1)','Comece copiando a parte de listar do passo anterior.'],
+ req:[["\\.split\\(","Use split para separar o comando do texto."],["\\.pop\\(","Use pop para remover a tarefa."]],
+ start:C`tarefas = []
+
+while True:
+    partes = input().split(" ", 1)
+    acao = partes[0]
+    if acao == "sair":
+        print("Tchau!")
+        break
+    elif acao == "add":
+        ...
+    elif acao == "listar":
+        ...
+    elif acao == "feito":
+        ...
+`,
+ sol:C`tarefas = []
+while True:
+    partes = input().split(" ", 1)
+    acao = partes[0]
+    if acao == "sair":
+        print("Tchau!")
+        break
+    elif acao == "add":
+        tarefas.append(partes[1])
+        print(f"Adicionada: {partes[1]}")
+    elif acao == "listar":
+        if not tarefas:
+            print("Nenhuma tarefa")
+        for i, t in enumerate(tarefas, 1):
+            print(f"{i}. {t}")
+    elif acao == "feito":
+        n = int(partes[1])
+        if 1 <= n <= len(tarefas):
+            t = tarefas.pop(n - 1)
+            print(f"Concluída: {t}")
+        else:
+            print("Número inválido")
+`,
+ solExp:["A lista começa vazia.","O laço de comandos.","Lê a linha e separa o comando do resto.","O comando é a primeira parte.","sair: despede e encerra.","...","...","add: o texto é a segunda parte.","Guarda...","...e confirma.","listar: o mesmo código do passo anterior.","...","...","...","...","feito: converte o número.","...","`1 <= n <= len(tarefas)` checa se o número existe.","pop(n - 1) tira a tarefa certa.","Mostra qual foi concluída.","Número fora da lista...","...avisa."],
+ io:[[['add Estudar Python','add Treinar','listar','feito 1','listar','sair'],'Adicionada: Estudar Python\nAdicionada: Treinar\n1. Estudar Python\n2. Treinar\nConcluída: Estudar Python\n1. Treinar\nTchau!'],[['listar','feito 3','sair'],'Nenhuma tarefa\nNúmero inválido\nTchau!']]},
+
+{id:'gas1',mod:12,t:'Controle de gastos: somando até "fim"',
+ learn:"Último projeto: um controle de gastos. Primeiro passo: ler valores até o usuário digitar fim e mostrar o total e a quantidade de gastos.\n\nVocê já conhece todas as peças: `while True` com `break`, acumulador, contador e `:.2f` para dinheiro. A novidade é a ordem: leia como **texto** primeiro, compare com fim e só depois converta com `float()`, senão o `float(\"fim\")` dá erro.",
+ ex:C`total = 0
+while True:
+    texto = input("Valor (ou fim): ")
+    if texto == "fim":
+        break
+    total += float(texto)
+print(f"R$ {total:.2f}")`,
+ exp:["Acumulador.","Repete até fim.","Lê como texto, sem converter ainda.","Testa o fim primeiro...","...e sai.","Só agora converte e soma.","Mostra com 2 casas decimais."],
+ warn:["Fazer `float(input())` direto: quando digitam fim, dá ValueError.","Mostrar o total dentro do laço."],
+ d:"Leia valores de gastos (decimais) até fim e mostre:\nTotal: R$ X (com 2 casas)\nGastos: N (a quantidade de valores digitados)",
+ h:['Dois acumuladores: total = 0 e qtd = 0','Dentro do laço, depois do teste do fim: total += float(texto) e qtd += 1','print(f"Total: R$ {total:.2f}") e print(f"Gastos: {qtd}")'],
+ start:C`total = 0
+qtd = 0
+
+while True:
+    texto = input()
+    # teste o "fim" antes de converter
+    ...
+
+print(...)  # Total: R$ X
+print(...)  # Gastos: N
+`,
+ sol:C`total = 0
+qtd = 0
+while True:
+    texto = input()
+    if texto == "fim":
+        break
+    total += float(texto)
+    qtd += 1
+print(f"Total: R$ {total:.2f}")
+print(f"Gastos: {qtd}")
+`,
+ solExp:["Soma dos valores.","Quantidade de gastos.","Repete até fim.","Lê como texto.","Se for fim...","...sai do laço.","Converte e soma.","Conta mais um gasto.","Total com 2 casas.","Quantidade."],
+ io:[[['10.5','20','4.25','fim'],'Total: R$ 34.75\nGastos: 3'],[['fim'],'Total: R$ 0.00\nGastos: 0']]},
+
+{id:'gas2',mod:12,t:'Controle de gastos: por categoria',
+ learn:"Agora cada linha traz a **categoria e o valor**, como mercado 50.5. Use `split()` para separar as duas partes.\n\nPara somar por categoria, um dicionário é perfeito: a chave é a categoria e o valor é o total dela. O método `get(chave, 0)` devolve o valor guardado ou **0 se a chave ainda não existe**, o que evita o KeyError na primeira vez:\n`totais[cat] = totais.get(cat, 0) + valor`\n\nPara percorrer o dicionário, use `.items()`, que entrega chave e valor juntos. A ordem é a mesma em que as chaves foram criadas.",
+ ex:C`votos = {}
+for nome in ["Ana", "Leo", "Ana"]:
+    votos[nome] = votos.get(nome, 0) + 1
+for nome, qtd in votos.items():
+    print(nome, qtd)`,
+ exp:["Dicionário vazio.","Três votos.","Na primeira vez de cada nome o get devolve 0; depois, o total que já existe.","Percorre chave e valor juntos.","Mostra Ana 2 e Leo 1."],
+ warn:["Fazer `totais[cat] += valor` antes da categoria existir (KeyError).","Esquecer de converter o valor com `float()`."],
+ d:"Leia linhas no formato categoria valor até fim. Depois mostre o total de cada categoria (na ordem em que apareceram) e o total geral:\nmercado: R$ 80.50\nlazer: R$ 30.00\nTotal: R$ 110.50",
+ h:['cat, valor = texto.split() separa as duas partes numa linha só.','totais[cat] = totais.get(cat, 0) + float(valor)','Para mostrar: for cat, v in totais.items(): print(f"{cat}: R$ {v:.2f}"). O total geral é sum(totais.values()).'],
+ req:[["\\.get\\(","Use get(categoria, 0) para somar por categoria."]],
+ start:C`totais = {}
+
+while True:
+    texto = input()
+    if texto == "fim":
+        break
+    cat, valor = texto.split()
+    # some o valor no total da categoria
+    ...
+
+# mostre cada categoria e depois o total geral
+...
+`,
+ sol:C`totais = {}
+while True:
+    texto = input()
+    if texto == "fim":
+        break
+    cat, valor = texto.split()
+    totais[cat] = totais.get(cat, 0) + float(valor)
+for cat, v in totais.items():
+    print(f"{cat}: R$ {v:.2f}")
+print(f"Total: R$ {sum(totais.values()):.2f}")
+`,
+ solExp:["Dicionário categoria → total.","Lê até fim.","...","...","...","Separa categoria e valor (duas variáveis de uma vez).","Soma no total da categoria, começando do 0 se for nova.","Percorre as categorias...","...mostrando cada total.","`values()` pega só os totais, e o `sum` soma todos."],
+ io:[[['mercado 50.5','lazer 30','mercado 30','fim'],'mercado: R$ 80.50\nlazer: R$ 30.00\nTotal: R$ 110.50'],[['casa 1200','fim'],'casa: R$ 1200.00\nTotal: R$ 1200.00']]},
+
+{id:'gas3',mod:12,t:'Controle de gastos: relatório ordenado',
+ learn:"Para fechar, um relatório do maior para o menor gasto. A função `sorted` devolve uma lista ordenada, e aceita dois ajudantes:\n`key=` diz **por qual valor** ordenar\n`reverse=True` inverte (do maior para o menor)\n\nCom um dicionário, `sorted(totais, key=totais.get, reverse=True)` devolve as **categorias** ordenadas pelo total delas. O `totais.get` vai sem parênteses: você está passando a função para o sorted usar, e não chamando ela.",
+ ex:C`notas = {"Ana": 7, "Leo": 9, "Bia": 8}
+for nome in sorted(notas, key=notas.get, reverse=True):
+    print(nome, notas[nome])
+print(max(notas, key=notas.get))`,
+ exp:["Um dicionário nome → nota.","Ordena os nomes pela nota, da maior para a menor.","Mostra Leo 9, Bia 8, Ana 7.","O `max` aceita o mesmo key=: mostra Leo."],
+ warn:["Escrever `key=totais.get()` com parênteses.","Esquecer o `reverse=True` e mostrar do menor para o maior."],
+ d:"Com a mesma entrada do passo anterior (categoria valor até fim), mostre as categorias do maior para o menor total e, no final, a categoria em que mais se gastou:\nmercado: R$ 80.50\nlazer: R$ 30.00\nMaior gasto: mercado",
+ h:['A leitura é igual à do passo anterior.','for cat in sorted(totais, key=totais.get, reverse=True): print(f"{cat}: R$ {totais[cat]:.2f}")','print(f"Maior gasto: {max(totais, key=totais.get)}")'],
+ req:[["sorted\\(","Use sorted para ordenar as categorias."]],
+ start:C`totais = {}
+
+while True:
+    texto = input()
+    if texto == "fim":
+        break
+    cat, valor = texto.split()
+    totais[cat] = totais.get(cat, 0) + float(valor)
+
+# PASSO 1: mostre as categorias do maior para o menor total
+...
+
+# PASSO 2: mostre a categoria com o maior gasto
+...
+`,
+ sol:C`totais = {}
+while True:
+    texto = input()
+    if texto == "fim":
+        break
+    cat, valor = texto.split()
+    totais[cat] = totais.get(cat, 0) + float(valor)
+for cat in sorted(totais, key=totais.get, reverse=True):
+    print(f"{cat}: R$ {totais[cat]:.2f}")
+print(f"Maior gasto: {max(totais, key=totais.get)}")
+`,
+ solExp:["Mesma leitura do passo anterior.","...","...","...","...","...","...","Categorias ordenadas pelo total, da maior para a menor.","Mostra cada uma com o seu total.","A categoria com o maior total. Parabéns: você construiu 4 programas completos!"],
+ io:[[['lazer 30','mercado 50.5','transporte 12','mercado 30','fim'],'mercado: R$ 80.50\nlazer: R$ 30.00\ntransporte: R$ 12.00\nMaior gasto: mercado'],[['a 1','b 5','c 3','fim'],'b: R$ 5.00\nc: R$ 3.00\na: R$ 1.00\nMaior gasto: b']]}
 ];
 let curEx=null,testBuf=null,testWait=null,testErr=null,exView='list',solOpen={};
 const exPath=e=>'exercicios/'+(e.mod+1)+'_'+e.id+'.py',exDone=()=>store.get('ide_done',{});
@@ -1672,6 +2225,7 @@ function codeExplained(code,exps){
   if(exps.length!==ls.length)return '<pre class="code">'+esc(code.trim())+'</pre><ul class="exl">'+exps.map(x=>'<li>'+md(x).slice(3,-4)+'</li>').join('')+'</ul>';
   return '<div class="cx">'+ls.map((l,i)=>l.trim()===''&&!exps[i]?'':'<div class="cxr"><pre>'+(esc(l)||' ')+'</pre><div>'+(exps[i]?md(exps[i]).slice(3,-4):'')+'</div></div>').join('')+'</div>'}
 function sampleOf(ex){
+  if(ex.sample)return '<div class="smp"><div><span>Entrada</span><pre>'+esc(ex.sample[0])+'</pre></div><div><span>Saída esperada</span><pre>'+esc(ex.sample[1])+'</pre></div></div>';
   if(ex.io){const [inp,out]=ex.io[0];return '<div class="smp"><div><span>Entrada</span><pre>'+(inp.length?esc(inp.join('\n')):'(nenhuma)')+'</pre></div><div><span>Saída esperada</span><pre>'+(esc(out)||'(nada)')+'</pre></div></div>'}
   const [c,r]=ex.fn[0];return '<div class="smp"><div><span>Chamada</span><pre>'+esc(c)+'</pre></div><div><span>Deve devolver</span><pre>'+esc(r)+'</pre></div></div>'}
 function exSync(){['vbtn','demo','xbv'].forEach(i=>{const b=$(i);if(b)b.disabled=!py})}
@@ -1692,6 +2246,7 @@ function renderEx(){
     let h='<div class="xprog"><div><b>Seu progresso</b><span>'+done+' de '+EX.length+'</span></div><div class="bar"><i style="width:'+(100*done/EX.length)+'%"></i></div></div>'
       +'<p><small>Cada exercício tem uma mini-aula, um exemplo explicado linha por linha, a sua missão e dicas. Siga a ordem: cada um usa o que você aprendeu nos anteriores.</small></p>';
     EXMODS.forEach((m,mi)=>{const list=EX.filter(e=>e.mod===mi),md_=list.filter(e=>dn[e.id]).length;
+      if(mi===9)h+='<div class="xsec">🛠️ Projetos guiados</div><p><small>Programas completos, construídos passo a passo. Cada passo continua o anterior.</small></p>';
       h+='<div class="xmod"><span>'+(mi+1)+'. '+esc(m)+'</span><small>'+md_+'/'+list.length+'</small></div>';
       for(const e of list)h+='<div class="f'+(e.id===curEx?' on':'')+'" data-id="'+e.id+'"><span>'+(dn[e.id]?'<b class="ok">✓</b>':'<b class="todo">○</b>')+' '+(EX.indexOf(e)+1)+'. '+esc(e.t)+'</span></div>'});
     $('exlist').innerHTML=h;$('excard').innerHTML='';
@@ -1747,16 +2302,17 @@ async function verify(){
   const ex=EX.find(e=>e.id===curEx);if(!ex||!py)return;
   if(cur!==exPath(ex))open_(exPath(ex));persist();clearErr();
   const code=ws.files[exPath(ex)]||'',norm=t=>t.split('\n').map(l=>l.trimEnd()).join('\n').trim();
-  say('✔ Verificando: '+ex.t,'sys');let ok=0,tot=0,n=0,stopped=false;
+  if(isMobile())mview('con');say('✔ Verificando: '+ex.t,'sys');let ok=0,tot=0,n=0,stopped=false;
   try{
     if(ex.io){tot=ex.io.length;
-      for(const [inp,exp] of ex.io){n++;const lb='Teste '+n+' (entrada: '+(inp.join(', ')||'nenhuma')+')';
+      for(const [inp,exp] of ex.io){n++;const lb='Teste '+n+' (entrada: '+(inp.length>8?inp.slice(0,6).join(', ')+', … ('+inp.length+' valores)':inp.join(', ')||'nenhuma')+')';
         const r=await runCase(code,inp);
         if(r.kind==='stop'){stopped=true;break}
         if(r.err){showErr(r.err);break}
         if(r.kind==='need'){say('✗ '+lb+': seu programa pediu mais entradas do que o esperado. Este teste digita '+inp.length+' valor(es). Confira quantos input() você usou.','err');continue}
-        const o=norm(r.out),e=norm(exp);
-        if(o===e){ok++;say('✓ '+lb,'sys');continue}
+        const o=norm(r.out),isRe=typeof exp==='object',e=isRe?'':norm(exp);
+        if(isRe?new RegExp(exp.re).test(o):o===e){ok++;say('✓ '+lb,'sys');continue}
+        if(isRe){say('✗ '+lb+'\n   obtido: '+JSON.stringify(o.length>300?'…'+o.slice(-300):o)+(/Ellipsis/.test(o)?'\n   💡 Ainda há "..." no código.':'\n   💡 Releia a missão: '+(ex.sample?ex.sample[1].replace(/\n/g,' / '):'')),'err');continue}
         let d='';
         if(!o)d='Seu programa não mostrou nada. Falta o print()?';
         else if(/Ellipsis/.test(o))d='Ainda há "..." no código: troque pelas suas respostas.';
@@ -1933,12 +2489,21 @@ const askText=o=>openModal({...o,input:true,msg:o.label||''});
 const askConfirm=o=>openModal(o);
 const openSide=o=>{$('side').classList.toggle('open',o);$('bd').classList.toggle('on',o)};
 $('menu').onclick=()=>openSide(true);$('aclose').onclick=$('bd').onclick=()=>openSide(false);
-function stopRun(){worker.terminate();settle("stop");$('out').querySelectorAll('input').forEach(i=>i.parentNode.remove());
+// Com o modo síncrono, o Parar interrompe o Python na hora (KeyboardInterrupt) sem recarregar.
+// Se o Python não responder em 2,5 s, ou sem o modo síncrono, reinicia o worker como antes.
+let stopping=false,stopT=null;
+function stopRun(){
+  $('out').querySelectorAll('.ask').forEach(d=>d.remove());
+  if(intr&&running&&ready&&!installing.size){stopping=true;syncWaiting=false;Atomics.store(intr,0,2);
+    Atomics.store(syncCtl,0,2);Atomics.notify(syncCtl,0);clearTimeout(stopT);stopT=setTimeout(hardStop,2500);return}
+  hardStop()}
+function hardStop(){clearTimeout(stopT);stopping=false;syncWaiting=false;worker.terminate();settle("stop");
   installing.clear();say('■ Interrompido. Reiniciando Python…','err');startWorker()}
 function install(list){if(!py)return;list.forEach(p=>installing.add(p));running=true;sync();worker.postMessage({t:'install',list})}
 $('inst').onclick=()=>{const l=$('pip').value.split(/[\s,]+/).filter(Boolean);if(l.length&&py){$('pip').value='';install(l)}};
 $('pip').onkeydown=e=>{if(e.key==='Enter')$('inst').click()};
 $('run').onclick=run;$('stop').onclick=stopRun;
+$('syncin').onchange=e=>setSyncFlag(e.target.checked);syncUI();
 applyFont();show(cur in ws.files?cur:Object.keys(ws.files)[0]);offUpdate();startWorker();
 </script>
 </body>

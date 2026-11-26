@@ -1,9 +1,10 @@
 // PyIDE — Service Worker: guarda o app e o Python no aparelho para funcionar offline.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO para os aparelhos baixarem a atualização.
-const VERSAO = 'pyide-v3';
+const VERSAO = 'pyide-v4';
 const APP = VERSAO + '-app';     // arquivos do próprio site
 const CDN = 'pyide-cdn';         // bibliotecas externas (não muda de nome: evita baixar o Python de novo)
 const WORKER = 'pyide-worker';   // código do worker do Python, gravado pela própria página
+const FLAGS = 'pyide-flags';     // opções gravadas pela página (ex.: modo experimental)
 
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 // Arquivos principais do Pyodide, baixados já na instalação
@@ -44,7 +45,7 @@ self.addEventListener('install', ev => {
 
 self.addEventListener('activate', ev => {
   ev.waitUntil((async () => {
-    for (const k of await caches.keys()) if (![APP, CDN, WORKER].includes(k)) await caches.delete(k);
+    for (const k of await caches.keys()) if (![APP, CDN, WORKER, FLAGS].includes(k)) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -73,6 +74,25 @@ async function redePrimeiro(req, cacheName) {
   }
 }
 
+// Modo experimental "input sem reexecutar": precisa que a página seja isolada (crossOriginIsolated)
+// para poder usar SharedArrayBuffer. O GitHub Pages não deixa configurar cabeçalhos, então o
+// Service Worker acrescenta COOP/COEP nas respostas da página e do worker, só quando a opção está ligada.
+async function isolamentoLigado() {
+  try { return !!(await (await caches.open(FLAGS)).match(new URL('flag-coi', self.registration.scope).href)); }
+  catch (e) { return false; }
+}
+function comIsolamento(r) {
+  if (!r || r.type === 'opaque' || r.status === 0) return r;
+  const h = new Headers(r.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}
+async function talvezIsolar(promessa) {
+  const r = await promessa;
+  return (await isolamentoLigado()) ? comIsolamento(r) : r;
+}
+
 self.addEventListener('fetch', ev => {
   const req = ev.request;
   if (req.method !== 'GET') return;
@@ -80,10 +100,11 @@ self.addEventListener('fetch', ev => {
   if (url.origin === location.origin) {
     // O código do Python worker é gerado pela página e guardado direto no cache
     if (url.pathname.endsWith('/pyworker.js')) {
-      ev.respondWith(caches.open(WORKER).then(c => c.match(req, { ignoreSearch: true })).then(r => r || fetch(req)));
+      ev.respondWith(talvezIsolar(caches.open(WORKER).then(c => c.match(req, { ignoreSearch: true })).then(r => r || fetch(req))));
       return;
     }
-    ev.respondWith(redePrimeiro(req, APP));
+    const ehPagina = req.mode === 'navigate' || req.destination === 'worker';
+    ev.respondWith(ehPagina ? talvezIsolar(redePrimeiro(req, APP)) : redePrimeiro(req, APP));
     return;
   }
   if (CACHE_PRIMEIRO.includes(url.hostname)) ev.respondWith(cachePrimeiro(req));
